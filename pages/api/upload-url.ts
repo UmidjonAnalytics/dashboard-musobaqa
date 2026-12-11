@@ -3,7 +3,7 @@ import { randomBytes } from "crypto";
 import { SESSION_COOKIE_NAME } from "@/lib/config";
 import { verifySession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { getCurrentPhase } from "@/lib/phase";
+import { getCurrentPhase, SEASON_START_UTC } from "@/lib/phase";
 import {
   DASHBOARD_BUCKET,
   SCREENSHOT_BUCKET,
@@ -85,15 +85,16 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return;
     }
 
-    // --- one submission per student per competition -------------------------
+    // --- one submission per student, whatever the tool ------------------------
+    // Entries from earlier competitions do not count against this one.
     const { data: existing } = await admin
       .from("submissions")
       .select("id")
-      .eq("competition", competition)
       .eq("owner_telegram_id", session.telegramId)
-      .maybeSingle();
+      .gte("created_at", SEASON_START_UTC)
+      .limit(1);
 
-    if (existing) {
+    if (existing && existing.length > 0) {
       res.status(409).json({ error: "already_submitted" });
       return;
     }

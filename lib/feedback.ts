@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "./supabaseAdmin";
 import { getLeaderboard } from "./voting";
 import type { Competition } from "./uploadRules";
+import { SEASON_START_UTC } from "./phase";
 
 // ============================================================================
 // The feedback a student received on their own work
@@ -42,11 +43,12 @@ export type MyWorkFeedback = {
 export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[]> {
   const admin = supabaseAdmin();
 
-  // Only this person's own submissions.
+  // Only this person's own submissions, and only from this competition.
   const { data: subs } = await admin
     .from("submissions")
     .select("id, competition, title")
     .eq("owner_telegram_id", telegramId)
+    .gte("created_at", SEASON_START_UTC)
     .order("created_at", { ascending: true });
 
   if (!subs || subs.length === 0) return [];
@@ -59,10 +61,7 @@ export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[
     .select("submission_id, design, diagrams, problem_solving, suggestion")
     .eq("owner_telegram_id", telegramId);
 
-  const [excelBoard, powerbiBoard] = await Promise.all([
-    getLeaderboard("excel"),
-    getLeaderboard("powerbi"),
-  ]);
+  const board = await getLeaderboard();
 
   const out: MyWorkFeedback[] = [];
 
@@ -95,7 +94,6 @@ export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[
       return total / n;
     };
 
-    const board = competition === "excel" ? excelBoard : powerbiBoard;
     const position = board.findIndex(function (row) {
       return row.submissionId === sub.id;
     });

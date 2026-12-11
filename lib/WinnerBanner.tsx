@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { uz } from "./uz";
-import { PlatformBadge } from "./ui";
+import { PlatformBadge, Piece } from "./ui";
 import type { Winner } from "./voting";
 
 // Shown once voting has closed. Deliberately loud -- this is the moment the
@@ -25,7 +25,7 @@ export default function WinnerBanner({ winners }: { winners: Winner[] }) {
         <p className="mx-auto mt-2.5 max-w-xl text-ink/55">{uz.winner.subtitle}</p>
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-2">
+      <div className="mt-8 grid gap-6 md:grid-cols-3">
         {winners.map(function (w) {
           return <WinnerCard key={w.submissionId} winner={w} />;
         })}
@@ -43,15 +43,48 @@ export default function WinnerBanner({ winners }: { winners: Winner[] }) {
   );
 }
 
-function WinnerCard({ winner }: { winner: Winner }) {
-  return (
-    <div className="relative overflow-hidden rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50 via-white to-white p-7 shadow-[0_4px_20px_rgba(180,83,9,0.10)]">
-      <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-amber-200/40" />
+// Gold, silver, bronze. First place is the loudest of the three.
+const PLACE_STYLE: Record<number, { card: string; blob: string; badge: string }> = {
+  1: {
+    card: "border-amber-300 from-amber-50 shadow-[0_4px_20px_rgba(180,83,9,0.10)]",
+    blob: "bg-amber-200/40",
+    badge: "bg-amber-500",
+  },
+  2: {
+    card: "border-slate-300 from-slate-50 shadow-[0_4px_20px_rgba(16,19,25,0.06)]",
+    blob: "bg-slate-200/50",
+    badge: "bg-slate-500",
+  },
+  3: {
+    card: "border-orange-300 from-orange-50 shadow-[0_4px_20px_rgba(154,52,18,0.08)]",
+    blob: "bg-orange-200/40",
+    badge: "bg-orange-700",
+  },
+};
 
-      <div className="relative flex items-center gap-3">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1 text-xs font-black tracking-wide text-white">
-          <Trophy />
-          {uz.winner.badge}
+function WinnerCard({ winner }: { winner: Winner }) {
+  const style = PLACE_STYLE[winner.place] || PLACE_STYLE[3];
+  const prize = uz.prizes.list[winner.place - 1];
+
+  return (
+    <div
+      className={
+        "relative flex flex-col overflow-hidden rounded-2xl border-2 bg-gradient-to-br via-white to-white p-7 " +
+        style.card
+      }
+    >
+      <div className={"absolute -right-8 -top-8 h-28 w-28 rounded-full " + style.blob} />
+
+      <div className="relative flex flex-wrap items-center gap-3">
+        <span
+          className={
+            "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-black tracking-wide text-white " +
+            style.badge
+          }
+        >
+          <Piece kind={winner.place === 1 ? "K" : winner.place === 2 ? "Q" : "R"} className="text-sm" />
+          {winner.place}
+          {uz.winner.place}
         </span>
         <PlatformBadge competition={winner.competition} />
       </div>
@@ -72,30 +105,21 @@ function WinnerCard({ winner }: { winner: Winner }) {
         </p>
       </div>
 
+      {prize ? (
+        <p className="relative mt-5 text-sm leading-relaxed text-ink/65">
+          <span className="font-bold text-ink">{uz.winner.prize}: </span>
+          {prize}
+        </p>
+      ) : null}
+
+      <div className="flex-1" />
+
       <Link
         href={"/ish?id=" + winner.submissionId}
-        className="relative mt-6 inline-block rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate1"
+        className="relative mt-6 inline-block self-start rounded-xl bg-ink px-5 py-2.5 text-sm font-bold text-white transition hover:bg-slate1"
       >
         {uz.winner.viewWork}
       </Link>
     </div>
-  );
-}
-
-function Trophy() {
-  return (
-    <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-      <path
-        d="M3.5 1.5h7v3.2a3.5 3.5 0 1 1-7 0V1.5Z"
-        fill="currentColor"
-      />
-      <path
-        d="M3.5 2.5H1.8v1a2 2 0 0 0 1.7 2M10.5 2.5h1.7v1a2 2 0 0 1-1.7 2"
-        stroke="currentColor"
-        strokeWidth="1.1"
-        strokeLinecap="round"
-      />
-      <path d="M7 8.2v2.3M4.7 12.5h4.6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
-    </svg>
   );
 }

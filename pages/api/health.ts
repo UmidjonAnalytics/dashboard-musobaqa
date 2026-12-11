@@ -9,7 +9,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 export default function handler(_req: NextApiRequest, res: NextApiResponse) {
   res.status(200).json({
     ok: true,
-    stage: "2 - login and telegram bot",
+    stage: "season 2026-12 - chess, one competition",
     envPresent: {
       SUPABASE_URL: !!process.env.SUPABASE_URL,
       SUPABASE_SERVICE_ROLE_KEY: !!process.env.SUPABASE_SERVICE_ROLE_KEY,

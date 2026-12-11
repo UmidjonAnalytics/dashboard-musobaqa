@@ -1,8 +1,22 @@
 # Dashboard Musobaqasi
 
-Excel va Power BI dashboard musobaqasi sayti.
+Dashboard musobaqasi sayti. December 2026 season: one competition on a real
+chess dataset, 14-27 December, any tool (Excel, Power BI or anything else),
+one shared ranking, prizes for places 1, 2 and 3.
 
-## Fayllar ro'yxati (47 ta fayl)
+## Before deploying the December season
+
+1. Run `season-2026-12.sql` once in the Supabase SQL editor and read the
+   small report it prints at the end. It deletes nothing.
+2. Only then deploy this code. (The new code reads a `link_url` column that
+   the script creates -- deployed first, the works list would come up empty.)
+3. Test with a forced phase (see below), including one upload with
+   "Boshqa dastur", then delete the test entries.
+
+September entries stay in the database but are no longer listed, voted on or
+ranked: only entries created after `SEASON_START_UTC` in `lib/phase.ts` count.
+
+## Fayllar ro'yxati (50 ta fayl)
 
 Use this list to check your GitHub repo matches. Every filename is unique
 and nothing is deeper than two folders, on purpose.
@@ -11,6 +25,7 @@ and nothing is deeper than two folders, on purpose.
 .env.example
 .gitignore
 README.md
+season-2026-12.sql
 next-env.d.ts
 next.config.js
 package-lock.json
@@ -43,6 +58,7 @@ pages/index.tsx
 pages/fikrlar.tsx
 pages/ish.tsx
 pages/ishlar.tsx
+pages/malumot.tsx
 pages/kirish.tsx
 pages/natijalar.tsx
 pages/ovoz.tsx
@@ -59,6 +75,8 @@ pages/api/upload-url.ts
 pages/api/vote.ts
 
 styles/globals.css
+
+public/chess-dataset.zip
 ```
 
 ## Addresses
@@ -68,33 +86,57 @@ styles/globals.css
 | `/` | Home page |
 | `/kirish` | Log in with Telegram |
 | `/api/health` | Diagnostic - open in a browser to check the deploy |
+| `/malumot` | The dataset download, column guide, rules, prizes and dates |
 | `/ishlar` | Gallery of all submissions (open to everyone) |
 | `/ish?id=...` | One submission in detail |
 | `/yuklash` | Upload a dashboard |
 | `/ovoz` | Vote (voting phase only) |
-| `/natijalar` | Live leaderboard, both competitions side by side |
+| `/natijalar` | Live leaderboard, one ranking for every tool |
 | `/fikrlar` | Feedback a student received on their own work (after voting) |
 | `/api/telegram` | The bot's webhook |
 
-## Power BI embeds
+## One competition, any tool
+
+The upload form asks which tool the dashboard was built with. That choice
+only decides what the form asks for -- every entry is ranked together.
+
+| Tool | File | Screenshots | Extra |
+| --- | --- | --- | --- |
+| Excel | .xlsx .xlsm .xls | 1 to 4, required | - |
+| Power BI | .pbix | optional | embed code, required |
+| Other | .pdf .zip .twbx .pptx .xlsx .xlsm .pbix | 1 to 4, required | https link, optional |
+
+Each student may submit one entry in total.
 
 Power BI entries carry an embed link from the Power BI service, shown live
 on the entry's page. Only addresses on powerbi.com are accepted -- both the
 app and a database CHECK constraint refuse anything else, so nobody can put
-an unrelated page inside an iframe on the site.
+an unrelated page inside an iframe on the site. The link on an "other" entry
+is never embedded: it is shown as a button that opens in a new tab.
 
-Because the live report replaces the screenshot, images are OPTIONAL for
-Power BI entries and still required for Excel ones.
+## The dataset
+
+`public/chess-dataset.zip` holds `games.csv` (130,000 real rated games played
+on Lichess in November 2026) and `openings.csv` (2,096 openings, joined on
+`opening_name`). Source: the Lichess open database, database.lichess.org,
+released under CC0. The games are a sample taken from 25 moments spread over
+21 days of the month, so daily counts do not reflect real activity. To swap
+the dataset, replace that one file and edit the `data` block in `lib/uz.ts`.
+
+## Prizes
+
+Places 1, 2 and 3 are shown on the home page, the results page and the
+winner cards. The wording is the `prizes.list` block in `lib/uz.ts`.
 
 ## Competition schedule
 
 | Stage | Tashkent time |
 | --- | --- |
-| Uploads open | 27.08.2026 00:00 |
-| Uploads close | 10.09.2026 23:59 |
-| Voting | 11, 12, 13 September |
-| Voting closes | 13.09.2026 23:59 |
-| Winners shown | Monday 14.09.2026 |
+| Uploads open | 14.12.2026 00:00 |
+| Uploads close | 27.12.2026 23:59 |
+| Voting | 28, 29, 30 December |
+| Voting closes | 30.12.2026 23:59 |
+| Winners shown | Thursday 31.12.2026 |
 
 ## Changing the competition dates
 

@@ -6,14 +6,19 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // A wooden chess set: ebony for text, ivory for the page, walnut for
+      // anything that should be pressed. "light" and "dark" are the two
+      // square colours of the board.
       colors: {
-        ink: "#101319",
-        slate1: "#1c2029",
-        mist: "#eef1f6",
-        line: "#d7dde8",
-        accent: "#2f6df6",
-        accentDark: "#1e4fc4",
+        ink: "#1d1a16",
+        slate1: "#2e2922",
+        mist: "#f3ecdf",
+        line: "#e0d4bf",
+        accent: "#96602f",
+        accentDark: "#774a22",
         warn: "#b45309",
+        light: "#f0d9b5",
+        dark: "#b58863",
       },
       fontFamily: {
         sans: [

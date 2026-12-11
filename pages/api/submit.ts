@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { SESSION_COOKIE_NAME } from "@/lib/config";
 import { verifySession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { getCurrentPhase } from "@/lib/phase";
+import { getCurrentPhase, SEASON_START_UTC } from "@/lib/phase";
 import {
   MAX_FILE_BYTES,
   MAX_IMAGES,
@@ -10,6 +10,7 @@ import {
   isCompetition,
   isValidUuid,
   extractEmbedUrl,
+  extractLinkUrl,
 } from "@/lib/uploadRules";
 
 type IncomingImage = {
@@ -61,6 +62,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const fileSize = Number(body.fileSize);
     const images: IncomingImage[] = Array.isArray(body.images) ? body.images : [];
     const rawEmbed = typeof body.embed === "string" ? body.embed : "";
+    const rawLink = typeof body.link === "string" ? body.link.trim() : "";
 
     if (!isValidUuid(submissionId)) {
       res.status(400).json({ error: "bad_submission_id" });
@@ -83,8 +85,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return;
     }
     // Power BI entries show a live embed, so screenshots are optional there.
-    // Excel entries have nothing else to show, so one is still required.
+    // Excel entries, and entries built with any other tool, have nothing
+    // else to show, so at least one screenshot is required.
     let embedUrl: string | null = null;
+    let linkUrl: string | null = null;
 
     if (competition === "powerbi") {
       embedUrl = extractEmbedUrl(rawEmbed);
@@ -101,6 +105,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         res.status(400).json({ error: "bad_image_count" });
         return;
       }
+    }
+
+    // The link is optional, and only "other" entries carry one. If something
+    // was typed it has to be a real https address -- a broken link is
+    // refused rather than silently dropped.
+    if (competition === "other" && rawLink.length > 0) {
+      linkUrl = extractLinkUrl(rawLink);
+      if (!linkUrl) {
+        res.status(400).json({ error: "bad_link" });
+        return;
+      }
+    }
+
+    // One entry per student in this competition, whatever tool it was built
+    // with. Entries from earlier competitions do not count.
+    const { data: existing } = await admin
+      .from("submissions")
+      .select("id")
+      .eq("owner_telegram_id", session.telegramId)
+      .gte("created_at", SEASON_START_UTC)
+      .limit(1);
+
+    if (existing && existing.length > 0) {
+      res.status(409).json({ error: "already_submitted" });
+      return;
     }
 
     let mainCount = 0;
@@ -157,6 +186,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // specific instead of a shrug.
       res.status(400).json({ error: "insert_failed", detail: message });
       return;
+    }
+
+    // The link is stored after the entry itself, because the database
+    // function that creates an entry predates links. If this one small
+    // update fails the entry still stands -- it only lacks its link.
+    if (linkUrl) {
+      const { error: linkError } = await admin
+        .from("submissions")
+        .update({ link_url: linkUrl })
+        .eq("id", submissionId)
+        .eq("owner_telegram_id", session.telegramId);
+      if (linkError) console.error("saving link_url failed:", linkError);
     }
 
     res.status(200).json({ ok: true, submissionId: submissionId });

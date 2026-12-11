@@ -7,5 +7,25 @@ html {
 }
 
 body {
-  background-color: #eef1f6;
+  background-color: #f3ecdf;
+}
+
+/* A thin row of board squares, used as a trim under the header. */
+.checker-strip {
+  height: 8px;
+  background-color: #f0d9b5;
+  background-image:
+    linear-gradient(45deg, #b58863 25%, transparent 25%, transparent 75%, #b58863 75%),
+    linear-gradient(45deg, #b58863 25%, transparent 25%, transparent 75%, #b58863 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* Chess pieces are ordinary text characters. These fonts draw them as
+   proper piece shapes instead of emoji on phones. */
+.chess-piece {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "Noto Sans Symbols", "Apple Symbols",
+    "DejaVu Sans", sans-serif;
+  font-variant-emoji: text;
+  line-height: 1;
 }

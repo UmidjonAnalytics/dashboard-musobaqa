@@ -26,7 +26,7 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
 
   const voted = alreadyVoted || justVoted;
   const canVote =
-    !!work && !!user && user.eligible && phase === "voting" && !isOwn && !voted;
+    !!work && work.isCurrent && !!user && user.eligible && phase === "voting" && !isOwn && !voted;
 
   return (
     <>
@@ -42,11 +42,7 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
         ) : (
           <>
             <Link
-              href={
-                (phase === "voting" && user && user.eligible ? "/ovoz" : "/ishlar") +
-                "?competition=" +
-                work.competition
-              }
+              href={phase === "voting" && user && user.eligible ? "/ovoz" : "/ishlar"}
               className="text-sm font-semibold text-ink/45 hover:text-ink"
             >
               &larr; {uz.work.back}
@@ -67,6 +63,12 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
             <div className="mt-3">
               <PlatformBadge competition={work.competition} />
             </div>
+
+            {!work.isCurrent ? (
+              <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm font-semibold text-ink/60">
+                {uz.works.archived}
+              </p>
+            ) : null}
 
             <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem] lg:items-start">
               <div>
@@ -100,6 +102,25 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
                     </Card>
                     <p className="mt-2 text-sm text-ink/45">{uz.platform.liveNote}</p>
                   </div>
+                ) : null}
+
+                {work.linkUrl ? (
+                  <Card className="mb-8 flex flex-wrap items-center justify-between gap-4 p-6">
+                    <div className="min-w-0">
+                      <h2 className="text-xs font-bold uppercase tracking-wider text-ink/40">
+                        {uz.platform.onlineVersion}
+                      </h2>
+                      <p className="mt-1.5 text-sm text-ink/55">{uz.platform.onlineNote}</p>
+                    </div>
+                    <a
+                      href={work.linkUrl}
+                      target="_blank"
+                      rel="noreferrer noopener nofollow"
+                      className="shrink-0 rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-white transition hover:bg-accentDark"
+                    >
+                      {uz.platform.openOnline}
+                    </a>
+                  </Card>
                 ) : null}
 
                 {work.description ? (
@@ -142,11 +163,11 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
                   />
                 ) : null}
 
-                {voted && phase === "voting" ? (
+                {voted && phase === "voting" && work.isCurrent ? (
                   <Card className="p-6 text-center">
                     <p className="font-bold text-emerald-800">{uz.vote.thanks}</p>
                     <Link
-                      href={"/ovoz?competition=" + work.competition}
+                      href="/ovoz"
                       className="mt-3 inline-block text-sm font-bold text-accent underline"
                     >
                       {uz.vote.title}
@@ -154,25 +175,25 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
                   </Card>
                 ) : null}
 
-                {isOwn && phase === "voting" ? (
+                {isOwn && phase === "voting" && work.isCurrent ? (
                   <Card className="p-6 text-center">
                     <p className="font-semibold text-ink/55">{uz.vote.ownWork}</p>
                   </Card>
                 ) : null}
 
-                {phase !== "voting" ? (
+                {phase !== "voting" && phase !== "after" && work.isCurrent ? (
                   <Card className="p-6">
                     <p className="text-sm text-ink/55">{uz.works.votingSoon}</p>
                   </Card>
                 ) : null}
 
-                {phase === "voting" && user && !user.eligible ? (
+                {phase === "voting" && work.isCurrent && user && !user.eligible ? (
                   <Card className="mt-4 p-6">
                     <p className="text-sm text-warn">{uz.home.notEligible}</p>
                   </Card>
                 ) : null}
 
-                {phase === "voting" && !user ? (
+                {phase === "voting" && work.isCurrent && !user ? (
                   <Card className="mt-4 p-6 text-center">
                     <p className="text-sm text-ink/55">{uz.vote.loginFirst}</p>
                     <Link

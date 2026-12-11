@@ -6,15 +6,14 @@ import { listAllWorks, PublicWork } from "@/lib/works";
 import { getWinners, Winner } from "@/lib/voting";
 import WinnerBanner from "@/lib/WinnerBanner";
 import { uz } from "@/lib/uz";
-import { Header, Page, Card } from "@/lib/ui";
+import { Header, Page, Card, ChessBoard, Piece } from "@/lib/ui";
 import WorkCard from "@/lib/WorkCard";
 
 type Props = {
   user: PublicUser | null;
   phase: Phase;
   forced: boolean;
-  excelCount: number;
-  powerbiCount: number;
+  worksCount: number;
   recent: PublicWork[];
   winners: Winner[];
 };
@@ -23,8 +22,7 @@ export default function HomePage({
   user,
   phase,
   forced,
-  excelCount,
-  powerbiCount,
+  worksCount,
   recent,
   winners,
 }: Props) {
@@ -46,22 +44,29 @@ export default function HomePage({
         eligible={!!user && user.eligible}
       />
 
-      {/* Hero */}
-      <div className="border-b border-line bg-white">
-        <div className="mx-auto max-w-5xl px-6 py-16">
-          <div className="max-w-2xl">
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
+      {/* Hero -- the dark side of the board, with a real opening on it */}
+      <div className="bg-ink">
+        <div className="mx-auto flex max-w-5xl items-center gap-12 px-6 py-16">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold uppercase tracking-[0.18em] text-light">
               {uz.tagline}
             </p>
-            <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight text-ink">
+            <p className="mt-2 text-sm font-bold text-white/45">{uz.dates}</p>
+            <h1 className="mt-3 text-5xl font-black leading-[1.05] tracking-tight text-white">
               {uz.siteTitle}
             </h1>
-            <p className="mt-5 text-lg leading-relaxed text-ink/60">{phaseText}</p>
+            <p className="mt-5 text-lg leading-relaxed text-white/60">{phaseText}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
+                href="/malumot"
+                className="rounded-xl bg-light px-6 py-3 font-bold text-ink transition hover:bg-white"
+              >
+                {uz.data.title}
+              </Link>
+              <Link
                 href="/ishlar"
-                className="rounded-xl bg-ink px-6 py-3 font-bold text-white transition hover:bg-slate1"
+                className="rounded-xl border border-white/25 px-6 py-3 font-bold text-white/80 transition hover:border-light hover:text-white"
               >
                 {uz.works.title}
               </Link>
@@ -76,18 +81,20 @@ export default function HomePage({
               {!user ? (
                 <Link
                   href="/kirish"
-                  className="rounded-xl border border-line bg-white px-6 py-3 font-bold text-ink/70 transition hover:border-accent hover:text-ink"
+                  className="rounded-xl border border-white/25 px-6 py-3 font-bold text-white/80 transition hover:border-light hover:text-white"
                 >
                   {uz.nav.login}
                 </Link>
               ) : null}
             </div>
+
+            <div className="mt-12 grid max-w-lg grid-cols-2 gap-4">
+              <Stat label={uz.works.title} value={worksCount} piece="P" />
+              <Stat label={uz.prizes.title} value={uz.prizes.list.length} piece="K" />
+            </div>
           </div>
 
-          <div className="mt-12 grid max-w-lg grid-cols-2 gap-4">
-            <Stat label={uz.upload.excel} value={excelCount} />
-            <Stat label={uz.upload.powerbi} value={powerbiCount} />
-          </div>
+          <ChessBoard className="hidden w-[22rem] shrink-0 lg:grid" />
         </div>
       </div>
 
@@ -97,6 +104,53 @@ export default function HomePage({
             <WinnerBanner winners={winners} />
           </div>
         ) : null}
+
+        <div className="mb-10 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+          <Card className="p-6">
+            <h2 className="text-xl font-extrabold tracking-tight text-ink">{uz.prizes.title}</h2>
+            <p className="mt-1 text-sm text-ink/55">{uz.prizes.subtitle}</p>
+            <ol className="mt-5 space-y-3">
+              {uz.prizes.list.map(function (prize, i) {
+                return (
+                  <li key={i} className="flex items-start gap-3">
+                    <span
+                      className={
+                        "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-2xl text-white " +
+                        (i === 0 ? "bg-amber-500" : i === 1 ? "bg-slate-500" : "bg-orange-700")
+                      }
+                    >
+                      <Piece kind={i === 0 ? "K" : i === 1 ? "Q" : "R"} />
+                    </span>
+                    <span className="pt-1 text-sm leading-relaxed text-ink/75">
+                      <span className="font-bold text-ink">
+                        {i + 1}
+                        {uz.winner.place}:{" "}
+                      </span>
+                      {prize}
+                    </span>
+                  </li>
+                );
+              })}
+            </ol>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-xl font-extrabold tracking-tight text-ink">{uz.schedule.title}</h2>
+            <dl className="mt-5 space-y-3">
+              {uz.schedule.rows.map(function (row) {
+                return (
+                  <div key={row[0]}>
+                    <dt className="text-xs font-bold uppercase tracking-wider text-ink/40">
+                      {row[0]}
+                    </dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-ink/75">{row[1]}</dd>
+                  </div>
+                );
+              })}
+            </dl>
+            <p className="mt-4 text-xs text-ink/40">{uz.schedule.note}</p>
+          </Card>
+        </div>
 
         {user ? (
           <Card className="p-6">
@@ -142,11 +196,12 @@ export default function HomePage({
   );
 }
 
-function Stat({ label, value }: { label: string; value: number }) {
+function Stat({ label, value, piece }: { label: string; value: number; piece: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-mist/60 px-6 py-5">
-      <p className="text-4xl font-black tracking-tight text-ink">{value}</p>
-      <p className="mt-1 text-sm font-bold text-ink/45">{label}</p>
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 px-6 py-5">
+      <Piece kind={piece} className="absolute -bottom-2 right-3 text-6xl text-white/10" />
+      <p className="text-4xl font-black tracking-tight text-white">{value}</p>
+      <p className="mt-1 text-sm font-bold text-white/45">{label}</p>
     </div>
   );
 }
@@ -166,9 +221,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
   // Only looked up once voting has closed -- there is no winner before then.
   const winners = phaseInfo.phase === "after" ? await getWinners() : [];
 
-  const excelCount = allWorks.filter(function (w) {
-    return w.competition === "excel";
-  }).length;
   const recent = allWorks.slice(-3).reverse();
 
   return {
@@ -176,8 +228,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
       user: user,
       phase: phaseInfo.phase,
       forced: phaseInfo.forced,
-      excelCount: excelCount,
-      powerbiCount: allWorks.length - excelCount,
+      worksCount: allWorks.length,
       recent: recent,
       winners: winners,
     },

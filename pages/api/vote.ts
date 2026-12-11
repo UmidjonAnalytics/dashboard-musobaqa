@@ -2,7 +2,7 @@ import type { NextApiRequest, NextApiResponse } from "next";
 import { SESSION_COOKIE_NAME } from "@/lib/config";
 import { verifySession } from "@/lib/session";
 import { supabaseAdmin } from "@/lib/supabaseAdmin";
-import { getCurrentPhase } from "@/lib/phase";
+import { getCurrentPhase, isCurrentSeason } from "@/lib/phase";
 import { isValidUuid } from "@/lib/uploadRules";
 
 const MIN_SUGGESTION = 20;
@@ -70,11 +70,12 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // what makes the "voter is not the owner" CHECK constraint meaningful.
     const { data: submission } = await admin
       .from("submissions")
-      .select("id, owner_telegram_id")
+      .select("id, owner_telegram_id, created_at")
       .eq("id", submissionId)
       .maybeSingle();
 
-    if (!submission) {
+    // An entry from an earlier competition is not part of this vote.
+    if (!submission || !isCurrentSeason(submission.created_at)) {
       res.status(404).json({ error: "submission_not_found" });
       return;
     }

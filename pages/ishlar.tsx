@@ -14,14 +14,9 @@ type Props = {
 };
 
 // The gallery. Open to everyone, no account needed, in every phase.
-// Both competitions are listed together; the badge on each card says which
-// platform the entry was built on.
+// Every entry of the competition together; the badge on each card says which
+// tool the entry was built with.
 export default function IshlarPage({ user, phase, forced, works }: Props) {
-  const excelCount = works.filter(function (w) {
-    return w.competition === "excel";
-  }).length;
-  const powerbiCount = works.length - excelCount;
-
   return (
     <>
       <Header phase={phase} forced={forced} loggedIn={!!user} eligible={!!user && user.eligible} />
@@ -30,8 +25,7 @@ export default function IshlarPage({ user, phase, forced, works }: Props) {
         <p className="mt-1.5 text-ink/55">{uz.works.subtitle}</p>
 
         <p className="mt-6 text-sm font-semibold text-ink/45">
-          {works.length} {uz.works.count} &middot; {excelCount} Excel &middot; {powerbiCount} Power
-          BI &middot; {uz.works.anonymousNote}
+          {works.length} {uz.works.count} &middot; {uz.works.anonymousNote}
         </p>
 
         <div className="mt-5">

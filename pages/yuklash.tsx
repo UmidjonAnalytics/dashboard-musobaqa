@@ -10,12 +10,14 @@ import {
   MAX_FILE_BYTES,
   MAX_IMAGE_BYTES,
   MAX_IMAGES,
-  EXCEL_EXTS,
-  POWERBI_EXTS,
   IMAGE_EXTS,
+  PLATFORMS,
+  allowedDashboardExts,
   extensionOf,
   extractEmbedUrl,
+  extractLinkUrl,
 } from "@/lib/uploadRules";
+import type { Competition } from "@/lib/uploadRules";
 
 type Props = {
   user: PublicUser | null;
@@ -41,11 +43,12 @@ function newSlot(isMain: boolean): ImageSlot {
 }
 
 export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props) {
-  const [competition, setCompetition] = useState<"excel" | "powerbi">("excel");
+  const [competition, setCompetition] = useState<Competition>("excel");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [embed, setEmbed] = useState("");
+  const [link, setLink] = useState("");
   const [slots, setSlots] = useState<ImageSlot[]>([newSlot(true)]);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
@@ -150,7 +153,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
     }
 
     const ext = extensionOf(file.name);
-    const allowed = competition === "excel" ? EXCEL_EXTS : POWERBI_EXTS;
+    const allowed = allowedDashboardExts(competition);
     if (allowed.indexOf(ext) === -1) {
       setError(uz.uploadError.badExtension);
       return;
@@ -169,12 +172,19 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
       }
     }
 
+    // The link is optional, but if something was typed it has to be valid.
+    if (competition === "other" && link.trim() && !extractLinkUrl(link)) {
+      setError(uz.upload.linkInvalid);
+      return;
+    }
+
     const filled = slots.filter(function (s) {
       return s.file !== null || s.url.trim().length > 0;
     });
 
-    // Excel must have at least one image; Power BI may have none.
-    if (competition === "excel" && filled.length < 1) {
+    // Power BI may have no image, because its live embed is the showcase.
+    // Everything else must have at least one.
+    if (competition !== "powerbi" && filled.length < 1) {
       setError(uz.uploadError.noImages);
       return;
     }
@@ -254,6 +264,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
           fileSize: file.size,
           images: imagePayload,
           embed: competition === "powerbi" ? embed.trim() : "",
+          link: competition === "other" ? link.trim() : "",
         }),
       });
 
@@ -286,9 +297,9 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
       ) : null}
 
       <div className="mt-8 space-y-7">
-        <Field label={uz.upload.competition}>
-          <div className="flex gap-3">
-            {(["excel", "powerbi"] as const).map(function (c) {
+        <Field label={uz.upload.competition} hint={uz.upload.competitionHint}>
+          <div className="flex flex-wrap gap-3">
+            {PLATFORMS.map(function (c) {
               return (
                 <button
                   key={c}
@@ -297,6 +308,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
                     setCompetition(c);
                     setFile(null);
                     setEmbed("");
+                    setLink("");
                   }}
                   className={
                     "rounded-xl border px-5 py-2.5 font-semibold transition " +
@@ -305,7 +317,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
                       : "border-line bg-white text-ink/70 hover:border-accent")
                   }
                 >
-                  {c === "excel" ? uz.upload.excel : uz.upload.powerbi}
+                  {c === "excel" ? uz.upload.excel : c === "powerbi" ? uz.upload.powerbi : uz.upload.other}
                 </button>
               );
             })}
@@ -338,15 +350,24 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
 
         <Field
           label={uz.upload.file}
-          hint={competition === "excel" ? uz.upload.fileHintExcel : uz.upload.fileHintPowerbi}
+          hint={
+            competition === "excel"
+              ? uz.upload.fileHintExcel
+              : competition === "powerbi"
+                ? uz.upload.fileHintPowerbi
+                : uz.upload.fileHintOther
+          }
         >
           <input
+            // The key makes the browser forget the chosen file when the tool
+            // changes, so a stale name is not left showing in the field.
+            key={competition}
             type="file"
-            accept={
-              competition === "excel"
-                ? ".xlsx,.xlsm,.xls"
-                : ".pbix"
-            }
+            accept={allowedDashboardExts(competition)
+              .map(function (e) {
+                return "." + e;
+              })
+              .join(",")}
             onChange={function (e) {
               const f = e.target.files && e.target.files[0] ? e.target.files[0] : null;
               setFile(f);
@@ -380,6 +401,24 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
               ) : (
                 <p className="mt-2 text-sm font-semibold text-warn">{uz.embed.invalid}</p>
               )
+            ) : null}
+          </Field>
+        ) : null}
+
+        {competition === "other" ? (
+          <Field label={uz.upload.link} hint={uz.upload.linkHint}>
+            <input
+              type="url"
+              value={link}
+              maxLength={2000}
+              placeholder={uz.upload.linkPlaceholder}
+              onChange={function (e) {
+                setLink(e.target.value);
+              }}
+              className="w-full rounded-xl border border-line bg-white px-4 py-2.5 outline-none focus:border-accent"
+            />
+            {link.trim() && !extractLinkUrl(link) ? (
+              <p className="mt-2 text-sm font-semibold text-warn">{uz.upload.linkInvalid}</p>
             ) : null}
           </Field>
         ) : null}
@@ -487,6 +526,7 @@ function messageForError(code: string, detail?: string): string {
   if (code.indexOf("bad_file_size") !== -1) return uz.uploadError.fileTooBig;
   if (code.indexOf("need_exactly_one_main") !== -1) return uz.uploadError.noMain;
   if (code.indexOf("bad_embed") !== -1) return uz.embed.invalid;
+  if (code.indexOf("bad_link") !== -1) return uz.upload.linkInvalid;
   if (code.indexOf("bad_image_count") !== -1) return uz.uploadError.noImages;
   // Anything unexpected shows the database's own words, so a problem can
   // be diagnosed from the screen instead of guessed at.

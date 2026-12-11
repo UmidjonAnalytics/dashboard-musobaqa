@@ -1,26 +1,44 @@
 import { supabaseAdmin } from "./supabaseAdmin";
 
 // ============================================================================
-// COMPETITION DATES
+// COMPETITION DATES  --  December 2026, the chess dashboard competition
 // ============================================================================
 // Written as UTC instants. Tashkent is UTC+5, so 00:00 in Tashkent is 19:00
 // UTC on the DAY BEFORE. To change a date, edit the Tashkent time in the
 // comment and set the UTC value to match (subtract 5 hours).
 //
-//   uploads open   27.08.2026 00:00 Tashkent  ->  26.08.2026 19:00 UTC
-//   uploads close  11.09.2026 00:00 Tashkent  ->  10.09.2026 19:00 UTC
-//                  (so the last moment to upload is 10.09 at 23:59)
-//   voting opens   11.09.2026 00:00 Tashkent  ->  10.09.2026 19:00 UTC
-//                  (voting runs 11, 12 and 13 September)
-//   voting closes  14.09.2026 00:00 Tashkent  ->  13.09.2026 19:00 UTC
-//                  (so the last moment to vote is 13.09 at 23:59, and the
-//                   winners appear on Monday 14 September)
+//   uploads open   14.12.2026 00:00 Tashkent  ->  13.12.2026 19:00 UTC
+//   uploads close  28.12.2026 00:00 Tashkent  ->  27.12.2026 19:00 UTC
+//                  (so the last moment to upload is 27.12 at 23:59)
+//   voting opens   28.12.2026 00:00 Tashkent  ->  27.12.2026 19:00 UTC
+//                  (voting runs 28, 29 and 30 December)
+//   voting closes  31.12.2026 00:00 Tashkent  ->  30.12.2026 19:00 UTC
+//                  (so the last moment to vote is 30.12 at 23:59, and the
+//                   winners appear on Thursday 31 December)
 // ============================================================================
 
-export const UPLOAD_OPENS_UTC = "2026-08-26T19:00:00Z";
-export const UPLOAD_CLOSES_UTC = "2026-09-10T19:00:00Z";
-export const VOTING_OPENS_UTC = "2026-09-10T19:00:00Z";
-export const VOTING_CLOSES_UTC = "2026-09-13T19:00:00Z";
+export const UPLOAD_OPENS_UTC = "2026-12-13T19:00:00Z";
+export const UPLOAD_CLOSES_UTC = "2026-12-27T19:00:00Z";
+export const VOTING_OPENS_UTC = "2026-12-27T19:00:00Z";
+export const VOTING_CLOSES_UTC = "2026-12-30T19:00:00Z";
+
+// ============================================================================
+// SEASON
+// ============================================================================
+// Entries from earlier competitions stay in the database but belong to the
+// past. Only submissions created at or after this instant are listed, voted
+// on and ranked. It sits a little before uploads open so that entries made
+// while testing with a forced phase show up too -- delete those test entries
+// before the real start. For the next competition, move this date forward.
+// The same instant is written in season-2026-12.sql; keep the two equal.
+// ============================================================================
+
+export const SEASON_START_UTC = "2026-12-01T00:00:00Z";
+
+export function isCurrentSeason(createdAt: string | null | undefined): boolean {
+  if (!createdAt) return false;
+  return new Date(createdAt).getTime() >= new Date(SEASON_START_UTC).getTime();
+}
 
 export type Phase = "before" | "upload" | "voting" | "after";
 

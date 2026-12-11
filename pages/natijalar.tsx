@@ -3,7 +3,13 @@ import Link from "next/link";
 import { uz } from "@/lib/uz";
 import { getUserFromRequest, PublicUser } from "@/lib/getUser";
 import { getCurrentPhase, Phase } from "@/lib/phase";
-import { getLeaderboard, getWinners, LeaderboardRow, Winner } from "@/lib/voting";
+import {
+  getLeaderboard,
+  winnersFromBoard,
+  LeaderboardRow,
+  Winner,
+  PRIZE_PLACES,
+} from "@/lib/voting";
 import WinnerBanner from "@/lib/WinnerBanner";
 import { Header, Page, Card, PlatformBadge } from "@/lib/ui";
 
@@ -11,15 +17,15 @@ type Props = {
   user: PublicUser | null;
   phase: Phase;
   forced: boolean;
-  excel: LeaderboardRow[];
-  powerbi: LeaderboardRow[];
+  rows: LeaderboardRow[];
   winners: Winner[];
 };
 
-// Both leaderboards side by side -- no switching between them.
+// One leaderboard for the whole competition, whatever tool each entry was
+// built with. The top three places carry prizes and are marked.
 // The vote count sits beside every score on purpose: a single 5.00 is
 // plainly not the same achievement as a 4.60 from fifteen people.
-export default function NatijalarPage({ user, phase, forced, excel, powerbi, winners }: Props) {
+export default function NatijalarPage({ user, phase, forced, rows, winners }: Props) {
   return (
     <>
       <Header phase={phase} forced={forced} loggedIn={!!user} eligible={!!user && user.eligible} />
@@ -36,22 +42,17 @@ export default function NatijalarPage({ user, phase, forced, excel, powerbi, win
           {uz.results.countNote} &middot; {uz.works.anonymousNote}
         </p>
 
-        <div className="mt-7 grid gap-6 lg:grid-cols-2 lg:items-start">
-          <Board competition="excel" rows={excel} />
-          <Board competition="powerbi" rows={powerbi} />
+        <p className="mt-1 text-sm font-semibold text-ink/45">{uz.results.oneBoard}</p>
+
+        <div className="mt-7 max-w-3xl">
+          <Board rows={rows} />
         </div>
       </Page>
     </>
   );
 }
 
-function Board({
-  competition,
-  rows,
-}: {
-  competition: "excel" | "powerbi";
-  rows: LeaderboardRow[];
-}) {
+function Board({ rows }: { rows: LeaderboardRow[] }) {
   const maxVotes = rows.reduce(function (m, r) {
     return r.votesCount > m ? r.votesCount : m;
   }, 0);
@@ -59,7 +60,6 @@ function Board({
   return (
     <section>
       <div className="mb-3 flex items-center gap-3">
-        <PlatformBadge competition={competition} />
         <span className="text-sm font-semibold text-ink/40">
           {rows.length} {uz.works.count}
         </span>
@@ -71,13 +71,21 @@ function Board({
         ) : (
           <ul className="divide-y divide-line">
             {rows.map(function (row, index) {
+              // A prize place needs a real score behind it.
+              const prizePlace = index < PRIZE_PLACES && row.rating !== null && row.votesCount > 0;
               return (
-                <li key={row.submissionId} className="flex items-center gap-4 px-5 py-4">
+                <li
+                  key={row.submissionId}
+                  className={
+                    "flex items-center gap-4 px-5 py-4 " + (prizePlace ? "bg-amber-50/60" : "")
+                  }
+                >
                   <span
                     className={
                       "w-6 shrink-0 text-lg font-black tabular-nums " +
-                      (index === 0 && row.rating !== null ? "text-accent" : "text-ink/25")
+                      (prizePlace ? "text-amber-600" : "text-ink/25")
                     }
+                    title={prizePlace ? uz.results.prizeZone : undefined}
                   >
                     {index + 1}
                   </span>
@@ -89,7 +97,8 @@ function Board({
                     >
                       {row.title}
                     </Link>
-                    <div className="mt-1.5 flex items-center gap-2">
+                    <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                      <PlatformBadge competition={row.competition} />
                       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-mist">
                         <div
                           className="h-full rounded-full bg-accent/55"
@@ -136,21 +145,17 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
     console.error("natijalar user lookup failed:", err);
   }
 
-  const [phaseInfo, excel, powerbi] = await Promise.all([
-    getCurrentPhase(),
-    getLeaderboard("excel"),
-    getLeaderboard("powerbi"),
-  ]);
+  const [phaseInfo, rows] = await Promise.all([getCurrentPhase(), getLeaderboard()]);
 
-  const winners = phaseInfo.phase === "after" ? await getWinners() : [];
+  // Worked out from the board already in hand, rather than fetched again.
+  const winners = phaseInfo.phase === "after" ? winnersFromBoard(rows) : [];
 
   return {
     props: {
       user: user,
       phase: phaseInfo.phase,
       forced: phaseInfo.forced,
-      excel: excel,
-      powerbi: powerbi,
+      rows: rows,
       winners: winners,
     },
   };

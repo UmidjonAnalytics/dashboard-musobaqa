@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "./supabaseAdmin";
 import type { Competition } from "./uploadRules";
 import type { PublicWork } from "./works";
+import { SEASON_START_UTC } from "./phase";
 
 export type VotableWork = PublicWork & {
   alreadyVoted: boolean;
@@ -72,35 +73,50 @@ export async function getOwnSubmissionIds(voterTelegramId: number): Promise<stri
   });
 }
 
-export async function getLeaderboard(competition: Competition): Promise<LeaderboardRow[]> {
+// ONE leaderboard for the whole competition: Excel, Power BI and every
+// other tool are ranked together, on the same three criteria.
+export async function getLeaderboard(): Promise<LeaderboardRow[]> {
   const admin = supabaseAdmin();
 
-  // This view carries no owner column at all, by design.
-  const { data, error } = await admin
-    .from("submission_ratings")
-    .select("submission_id, competition, title, votes_count, rating")
-    .eq("competition", competition);
+  // The ratings view knows nothing about dates, so the ids of this
+  // competition's entries are fetched alongside it and used as a filter.
+  // That keeps earlier competitions out of the ranking without the view
+  // having to change. Neither query reads an owner column.
+  const [ratings, current] = await Promise.all([
+    admin.from("submission_ratings").select("submission_id, competition, title, votes_count, rating"),
+    admin.from("submissions").select("id").gte("created_at", SEASON_START_UTC),
+  ]);
 
-  if (error || !data) {
-    console.error("leaderboard failed:", error);
+  if (ratings.error || !ratings.data || current.error || !current.data) {
+    console.error("leaderboard failed:", ratings.error || current.error);
     return [];
   }
 
-  const rows: LeaderboardRow[] = data.map(function (r: {
-    submission_id: string;
-    competition: string;
-    title: string;
-    votes_count: number | string;
-    rating: number | string | null;
-  }) {
-    return {
-      submissionId: r.submission_id,
-      title: r.title,
-      competition: r.competition as Competition,
-      votesCount: Number(r.votes_count) || 0,
-      rating: r.rating === null ? null : Number(r.rating),
-    };
-  });
+  const currentIds = new Set<string>(
+    current.data.map(function (row: { id: string }) {
+      return row.id;
+    })
+  );
+
+  const rows: LeaderboardRow[] = ratings.data
+    .filter(function (r: { submission_id: string }) {
+      return currentIds.has(r.submission_id);
+    })
+    .map(function (r: {
+      submission_id: string;
+      competition: string;
+      title: string;
+      votes_count: number | string;
+      rating: number | string | null;
+    }) {
+      return {
+        submissionId: r.submission_id,
+        title: r.title,
+        competition: r.competition as Competition,
+        votesCount: Number(r.votes_count) || 0,
+        rating: r.rating === null ? null : Number(r.rating),
+      };
+    });
 
   // Highest score first; a submission with no votes yet sinks to the
   // bottom rather than pretending to be a zero.
@@ -115,7 +131,10 @@ export async function getLeaderboard(competition: Competition): Promise<Leaderbo
   return rows;
 }
 
+export const PRIZE_PLACES = 3;
+
 export type Winner = {
+  place: number; // 1, 2 or 3
   competition: Competition;
   submissionId: string;
   title: string;
@@ -123,38 +142,29 @@ export type Winner = {
   votesCount: number;
 };
 
-// The top entry in each competition, for the announcement once voting closes.
-// An entry with no votes can never win: with no rating there is nothing to
-// have won on. If two tie exactly, the one with MORE votes takes it, since
-// that score is the better established of the two.
-export async function getWinners(): Promise<Winner[]> {
-  const [excel, powerbi] = await Promise.all([
-    getLeaderboard("excel"),
-    getLeaderboard("powerbi"),
-  ]);
-
-  const winners: Winner[] = [];
-  const boards: Array<[Competition, LeaderboardRow[]]> = [
-    ["excel", excel],
-    ["powerbi", powerbi],
-  ];
-
-  for (const [competition, rows] of boards) {
-    const scored = rows.filter(function (r) {
+// The top three entries, for the announcement once voting closes.
+// An entry with no votes can never take a place: with no rating there is
+// nothing to have won on. If two tie exactly, the one with MORE votes goes
+// first, since that score is the better established of the two.
+export function winnersFromBoard(rows: LeaderboardRow[]): Winner[] {
+  // getLeaderboard already sorts by rating, then by vote count.
+  return rows
+    .filter(function (r) {
       return r.rating !== null && r.votesCount > 0;
+    })
+    .slice(0, PRIZE_PLACES)
+    .map(function (r, index) {
+      return {
+        place: index + 1,
+        competition: r.competition,
+        submissionId: r.submissionId,
+        title: r.title,
+        rating: r.rating as number,
+        votesCount: r.votesCount,
+      };
     });
-    if (scored.length === 0) continue;
+}
 
-    // getLeaderboard already sorts by rating, then by vote count.
-    const top = scored[0];
-    winners.push({
-      competition: competition,
-      submissionId: top.submissionId,
-      title: top.title,
-      rating: top.rating as number,
-      votesCount: top.votesCount,
-    });
-  }
-
-  return winners;
+export async function getWinners(): Promise<Winner[]> {
+  return winnersFromBoard(await getLeaderboard());
 }

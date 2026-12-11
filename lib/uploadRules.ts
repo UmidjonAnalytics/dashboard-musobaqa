@@ -12,15 +12,23 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB per screenshot
 
 export const EXCEL_EXTS = ["xlsx", "xlsm", "xls"];
 export const POWERBI_EXTS = ["pbix"];
+// Any other tool: its own project file, or a PDF export / zip of the work.
+export const OTHER_EXTS = ["pdf", "zip", "twbx", "pptx", "xlsx", "xlsm", "pbix"];
 export const IMAGE_EXTS = ["png", "jpg", "jpeg", "gif", "webp"];
 
 export const MAX_IMAGES = 4;
 export const MIN_IMAGES = 1;
 
-export type Competition = "excel" | "powerbi";
+// There is ONE competition now. This value only records which tool an entry
+// was built with -- it decides what the upload form asks for, and nothing
+// about the ranking. The name is kept because the database column is still
+// called "competition".
+export type Competition = "excel" | "powerbi" | "other";
+
+export const PLATFORMS: Competition[] = ["excel", "powerbi", "other"];
 
 export function isCompetition(value: unknown): value is Competition {
-  return value === "excel" || value === "powerbi";
+  return value === "excel" || value === "powerbi" || value === "other";
 }
 
 export function extensionOf(filename: string): string {
@@ -30,7 +38,9 @@ export function extensionOf(filename: string): string {
 }
 
 export function allowedDashboardExts(competition: Competition): string[] {
-  return competition === "excel" ? EXCEL_EXTS : POWERBI_EXTS;
+  if (competition === "excel") return EXCEL_EXTS;
+  if (competition === "powerbi") return POWERBI_EXTS;
+  return OTHER_EXTS;
 }
 
 export function isValidUuid(value: string): boolean {
@@ -84,4 +94,28 @@ export function extractEmbedUrl(pasted: string): string | null {
   if (!POWERBI_HOST.test(candidate)) return null;
 
   return candidate;
+}
+
+// ---------------------------------------------------------------------------
+// Links for entries built with another tool
+// ---------------------------------------------------------------------------
+
+// An entry made in Tableau Public, Looker Studio, Google Sheets and so on can
+// carry a link to the live version. It is only ever shown as a link that
+// opens in a new tab -- never inside an iframe -- so the "Power BI only"
+// rule for embedded pages above still holds.
+export function extractLinkUrl(pasted: string): string | null {
+  const text = (pasted || "").trim();
+  if (!text || text.length > MAX_EMBED_LENGTH) return null;
+  if (/\s/.test(text)) return null;
+
+  try {
+    const url = new URL(text);
+    if (url.protocol !== "https:") return null;
+    if (!url.hostname || url.hostname.indexOf(".") === -1) return null;
+    if (url.username || url.password) return null;
+    return url.toString();
+  } catch (err) {
+    return null;
+  }
 }
