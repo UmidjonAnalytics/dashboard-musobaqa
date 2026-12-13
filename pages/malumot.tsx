@@ -12,7 +12,7 @@ type Props = {
 
 // The file students download. It lives in the "public" folder of the site,
 // so replacing that one file replaces the dataset.
-const DATASET_FILE = "/chess-2026.zip";
+const DATASET_FILE = "/shaxmat-2026.zip";
 
 // Everything a student needs before starting: the dataset, what each column
 // means, the rules, the prizes and the dates. Open to everyone, no account
@@ -36,19 +36,28 @@ export default function MalumotPage({ user, phase, forced }: Props) {
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <Card className="p-6">
             <h2 className="text-lg font-extrabold tracking-tight text-ink">{uz.data.filesTitle}</h2>
-            <ul className="mt-4 space-y-3">
-              {uz.data.files.map(function (f) {
+            <CodeList items={uz.data.files} />
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-lg font-extrabold tracking-tight text-ink">
+              {uz.data.tablesTitle}
+            </h2>
+            <CodeList items={uz.data.tables} />
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="text-lg font-extrabold tracking-tight text-ink">{uz.data.linksTitle}</h2>
+            <ul className="mt-4 space-y-2">
+              {uz.data.links.map(function (link) {
                 return (
-                  <li key={f[0]}>
-                    <code className="rounded bg-mist px-1.5 py-0.5 text-sm font-bold text-ink">
-                      {f[0]}
-                    </code>
-                    <p className="mt-1 text-sm leading-relaxed text-ink/60">{f[1]}</p>
+                  <li key={link}>
+                    <code className="text-sm font-bold text-ink">{link}</code>
                   </li>
                 );
               })}
             </ul>
-            <p className="mt-4 text-sm leading-relaxed text-ink/60">{uz.data.links}</p>
+            <p className="mt-4 text-sm leading-relaxed text-ink/70">{uz.data.check}</p>
           </Card>
 
           <Card className="p-6">
@@ -57,9 +66,26 @@ export default function MalumotPage({ user, phase, forced }: Props) {
           </Card>
         </div>
 
-        <ColumnTable title={uz.data.columnsGames} rows={uz.data.games} />
-        <ColumnTable title={uz.data.columnsPlayerGames} rows={uz.data.playerGames} />
-        <ColumnTable title={uz.data.columnsPlayers} rows={uz.data.players} />
+        <ColumnTable
+          title={uz.data.glossaryTitle}
+          firstColumn={uz.data.glossaryTerm}
+          rows={uz.data.glossary}
+        />
+        <ColumnTable
+          title={"oyinlar " + uz.data.columnsOf}
+          rows={uz.data.columns.oyinlar}
+          code
+        />
+        <ColumnTable
+          title={"oyinchi_oyinlari " + uz.data.columnsOf}
+          rows={uz.data.columns.oyinchi_oyinlari}
+          code
+        />
+        <ColumnTable
+          title={"top_oyinchilar " + uz.data.columnsOf}
+          rows={uz.data.columns.top_oyinchilar}
+          code
+        />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <Card className="p-6">
@@ -121,6 +147,22 @@ export default function MalumotPage({ user, phase, forced }: Props) {
   );
 }
 
+// File and table names, each with a line of explanation.
+function CodeList({ items }: { items: readonly (readonly string[])[] }) {
+  return (
+    <ul className="mt-4 space-y-3">
+      {items.map(function (f) {
+        return (
+          <li key={f[0]}>
+            <code className="rounded bg-mist px-1.5 py-0.5 text-sm font-bold text-ink">{f[0]}</code>
+            <p className="mt-1 text-sm leading-relaxed text-ink/70">{f[1]}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 function BulletList({ items }: { items: readonly string[] }) {
   return (
     <ul className="mt-4 space-y-2.5">
@@ -138,10 +180,14 @@ function BulletList({ items }: { items: readonly string[] }) {
 
 function ColumnTable({
   title,
+  firstColumn,
   rows,
+  code,
 }: {
   title: string;
+  firstColumn?: string; // heading of the first column, default "Ustun"
   rows: readonly (readonly string[])[];
+  code?: boolean; // the first column holds real column names
 }) {
   return (
     <section className="mt-10">
@@ -150,7 +196,7 @@ function ColumnTable({
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-xs font-bold uppercase tracking-wider text-ink/40">
-              <th className="px-5 py-3">{uz.data.colName}</th>
+              <th className="px-5 py-3">{firstColumn || uz.data.colName}</th>
               <th className="px-5 py-3">{uz.data.colMeaning}</th>
             </tr>
           </thead>
@@ -158,7 +204,9 @@ function ColumnTable({
             {rows.map(function (row) {
               return (
                 <tr key={row[0]}>
-                  <td className="px-5 py-3 align-top font-mono text-xs font-bold text-ink">
+                  <td className={
+                      "px-5 py-3 align-top font-bold text-ink " + (code ? "font-mono text-xs" : "")
+                    }>
                     {row[0]}
                   </td>
                   <td className="px-5 py-3 leading-relaxed text-ink/65">{row[1]}</td>

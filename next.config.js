@@ -7,8 +7,9 @@ const nextConfig = {
   async redirects() {
     return [
       { source: "/arxiv", destination: "/ona-bola", permanent: false },
-      // The first version of the dataset; the link now gives the current one.
-      { source: "/chess-dataset.zip", destination: "/chess-2026.zip", permanent: false },
+      // Earlier versions of the dataset; the links now give the current one.
+      { source: "/chess-dataset.zip", destination: "/shaxmat-2026.zip", permanent: false },
+      { source: "/chess-2026.zip", destination: "/shaxmat-2026.zip", permanent: false },
     ];
   },
 };
