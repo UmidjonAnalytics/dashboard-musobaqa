@@ -59,7 +59,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
     return (
       <Shell>
         <p className="text-warn">{uz.uploadError.notLoggedIn}</p>
-        <Link href="/kirish" className="mt-4 inline-block font-semibold text-accent underline">
+        <Link href="/kirish?m=3" className="mt-4 inline-block font-semibold text-accent underline">
           {uz.nav.login}
         </Link>
       </Shell>
@@ -94,7 +94,7 @@ export default function YuklashPage({ user, phase, forced, supabaseUrl }: Props)
       <Shell>
         <p className="text-lg font-bold text-ink">{uz.upload.success}</p>
         <p className="mt-2 text-ink/60">{uz.upload.successHint}</p>
-        <Link href="/" className="mt-6 inline-block font-semibold text-accent underline">
+        <Link href="/shaxmat" className="mt-6 inline-block font-semibold text-accent underline">
           {uz.nav.home}
         </Link>
       </Shell>

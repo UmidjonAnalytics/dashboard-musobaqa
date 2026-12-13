@@ -29,7 +29,7 @@ export default function OvozPage({ user, phase, forced, works }: Props) {
           <Card className="p-14 text-center">
             <p className="text-ink/60">{user ? uz.home.notEligible : uz.vote.loginFirst}</p>
             {!user ? (
-              <Link href="/kirish" className="mt-4 inline-block font-bold text-accent underline">
+              <Link href="/kirish?m=3" className="mt-4 inline-block font-bold text-accent underline">
                 {uz.nav.login}
               </Link>
             ) : null}

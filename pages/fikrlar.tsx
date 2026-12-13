@@ -3,6 +3,8 @@ import Link from "next/link";
 import { uz } from "@/lib/uz";
 import { getUserFromRequest, PublicUser } from "@/lib/getUser";
 import { getCurrentPhase, Phase } from "@/lib/phase";
+import { isRunning, pathFor } from "@/lib/competitions";
+import { seasonFromQuery } from "@/lib/seasons";
 import { getMyFeedback, MyWorkFeedback, Review } from "@/lib/feedback";
 import { Header, Page, Card, PlatformBadge } from "@/lib/ui";
 
@@ -10,14 +12,21 @@ type Props = {
   user: PublicUser | null;
   phase: Phase;
   forced: boolean;
+  seasonId: number;
   works: MyWorkFeedback[];
 };
 
 // What the voters wrote about YOUR work. Only ever your own, and always
 // without the voters' names.
-export default function FikrlarPage({ user, phase, forced, works }: Props) {
+export default function FikrlarPage({ user, phase, forced, seasonId, works }: Props) {
   const header = (
-    <Header phase={phase} forced={forced} loggedIn={!!user} eligible={!!user && user.eligible} />
+    <Header
+      phase={phase}
+      forced={forced}
+      loggedIn={!!user}
+      eligible={!!user && user.eligible}
+      seasonId={seasonId}
+    />
   );
 
   if (!user) {
@@ -27,7 +36,7 @@ export default function FikrlarPage({ user, phase, forced, works }: Props) {
         <Page>
           <Card className="p-14 text-center">
             <p className="text-ink/60">{uz.feedback.loginFirst}</p>
-            <Link href="/kirish" className="mt-4 inline-block font-bold text-accent underline">
+            <Link href={"/kirish?m=" + seasonId} className="mt-4 inline-block font-bold text-accent underline">
               {uz.nav.login}
             </Link>
           </Card>
@@ -36,10 +45,9 @@ export default function FikrlarPage({ user, phase, forced, works }: Props) {
     );
   }
 
-  // Feedback from finished competitions is always there to read. Only when
-  // there is none, and the running competition is still open, is there
-  // nothing to show yet.
-  if (phase !== "after" && works.length === 0) {
+  // Feedback on a finished competition is always there to read; on the
+  // running one, only once voting has closed.
+  if (isRunning(seasonId) && phase !== "after") {
     return (
       <>
         {header}
@@ -65,7 +73,7 @@ export default function FikrlarPage({ user, phase, forced, works }: Props) {
         {works.length === 0 ? (
           <Card className="mt-6 p-14 text-center">
             <p className="text-ink/55">{uz.feedback.noSubmission}</p>
-            <Link href="/ishlar" className="mt-4 inline-block font-bold text-accent underline">
+            <Link href={pathFor(seasonId, "/ishlar")} className="mt-4 inline-block font-bold text-accent underline">
               {uz.works.title}
             </Link>
           </Card>
@@ -89,11 +97,6 @@ function WorkFeedback({ work }: { work: MyWorkFeedback }) {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
-        {uz.seasons[work.seasonId] ? (
-          <span className="rounded-lg bg-ink px-2.5 py-1 text-xs font-bold text-light">
-            {uz.seasons[work.seasonId].name}
-          </span>
-        ) : null}
         <PlatformBadge competition={work.competition} />
         <h2 className="text-xl font-extrabold tracking-tight text-ink">{work.title}</h2>
         <Link
@@ -226,16 +229,22 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
 
   const phaseInfo = await getCurrentPhase();
 
-  // Feedback is only fetched for a logged-in person. From finished
-  // competitions it is always available; from the running one only once
-  // voting has closed -- before that its votes are not read at all.
-  const works = user ? await getMyFeedback(user.telegramId, phaseInfo.phase === "after") : [];
+  const season = seasonFromQuery(ctx.query.m);
+
+  // Feedback is only fetched for a logged-in person. For the running
+  // competition nothing is read until voting has closed.
+  const open = !isRunning(season.id) || phaseInfo.phase === "after";
+  const all = user && open ? await getMyFeedback(user.telegramId, isRunning(season.id)) : [];
+  const works = all.filter(function (w) {
+    return w.seasonId === season.id;
+  });
 
   return {
     props: {
       user: user,
       phase: phaseInfo.phase,
       forced: phaseInfo.forced,
+      seasonId: season.id,
       works: works,
     },
   };

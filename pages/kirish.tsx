@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { uz } from "@/lib/uz";
+import { homeOf } from "@/lib/competitions";
 import { TELEGRAM_BOT_USERNAME } from "@/lib/config";
 
 type Status = "loading" | "pending" | "notEligible" | "cancelled" | "expired" | "error";
+
+// Where to go after logging in: back to the competition the person came from
+// (/kirish?m=2), or to the front page. Only a known number is understood, so
+// a crafted link cannot send anybody to another site.
+function backAddress(): string {
+  return homeOf(Number(new URLSearchParams(window.location.search).get("m")));
+}
 
 export default function KirishPage() {
   const [status, setStatus] = useState<Status>("loading");
@@ -76,7 +84,7 @@ export default function KirishPage() {
       if (data.status === "confirmed" && data.eligible === true) {
         finishedRef.current = true;
         stopPolling();
-        window.location.href = "/";
+        window.location.href = backAddress();
       } else if (data.status === "confirmed") {
         finish("notEligible");
       } else if (data.status === "cancelled") {
@@ -161,11 +169,8 @@ export default function KirishPage() {
       </div>
 
       <div className="mt-8 flex justify-center gap-5 text-sm">
-        <Link href="/" className="text-ink/45 underline underline-offset-4">
-          {uz.nav.home}
-        </Link>
-        <Link href="/ishlar" className="text-ink/45 underline underline-offset-4">
-          {uz.works.title}
+        <Link href="/" className="text-ink/60 underline underline-offset-4">
+          {uz.choose.all}
         </Link>
       </div>
     </main>

@@ -1,81 +1,184 @@
 import Link from "next/link";
 import { uz } from "./uz";
+import { RUNNING_ID, homeOf, isRunning, pathFor } from "./competitions";
 import type { Phase } from "./phase";
 import type { Competition } from "./uploadRules";
 
 // Shared furniture so every page looks like part of the same site.
 
+// The header of one competition. Its colours and corners come from the theme;
+// the emblem, the trim and the menu are chosen here. A finished competition
+// has no dataset, upload or voting, so its menu is shorter.
 export function Header({
   phase,
   forced,
   loggedIn,
   eligible,
+  seasonId = RUNNING_ID,
 }: {
   phase: Phase;
   forced: boolean;
   loggedIn: boolean;
   eligible: boolean;
+  seasonId?: number;
 }) {
+  const running = isRunning(seasonId);
+  const item = "text-ink/65 transition hover:text-ink";
+
   return (
-    <header className="bg-white">
-      <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
-        <Link href="/" className="flex items-center gap-2.5">
-          <span className="chess-piece grid h-8 w-8 place-items-center rounded-lg bg-ink text-xl text-light">
-            {"\u265E\uFE0E"}
-          </span>
-          <span className="text-lg font-extrabold tracking-tight text-ink">{uz.siteTitle}</span>
-        </Link>
-
-        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
-          <Link href="/malumot" className="text-ink/60 transition hover:text-ink">
-            {uz.nav.data}
+    <header>
+      <div className="bg-ink">
+        <div className="mx-auto max-w-5xl px-6 py-2">
+          <Link href="/" className="text-xs font-bold text-white/75 transition hover:text-white">
+            &larr; {uz.choose.all}
           </Link>
-          <Link href="/ishlar" className="text-ink/60 transition hover:text-ink">
-            {uz.nav.works}
-          </Link>
-          {loggedIn && eligible && phase === "upload" ? (
-            <Link href="/yuklash" className="text-ink/60 transition hover:text-ink">
-              {uz.nav.upload}
-            </Link>
-          ) : null}
-          {loggedIn && eligible && phase === "voting" ? (
-            <Link href="/ovoz" className="text-ink/60 transition hover:text-ink">
-              {uz.nav.vote}
-            </Link>
-          ) : null}
-          {phase === "voting" || phase === "after" ? (
-            <Link href="/natijalar" className="text-ink/60 transition hover:text-ink">
-              {uz.nav.results}
-            </Link>
-          ) : null}
-          <Link href="/arxiv" className="text-ink/60 transition hover:text-ink">
-            {uz.nav.archive}
-          </Link>
-          {loggedIn ? (
-            <Link href="/fikrlar" className="text-ink/60 transition hover:text-ink">
-              {uz.nav.feedback}
-            </Link>
-          ) : null}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-3">
-          <PhaseChip phase={phase} forced={forced} />
-          {loggedIn ? (
-            <a href="/api/auth-logout" className="text-sm font-semibold text-ink/45 hover:text-ink">
-              {uz.nav.logout}
-            </a>
-          ) : (
-            <Link
-              href="/kirish"
-              className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accentDark"
-            >
-              {uz.nav.login}
-            </Link>
-          )}
         </div>
       </div>
-      <div className="checker-strip" aria-hidden="true" />
+      <div className="bg-white">
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-3 px-6 py-4">
+          <Link href={homeOf(seasonId)} className="flex items-center gap-2.5">
+            <Emblem seasonId={seasonId} />
+            <span className="text-lg font-extrabold tracking-tight text-ink">
+              {uz.seasons[seasonId].short}
+            </span>
+          </Link>
+
+          <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
+            {running ? (
+              <Link href="/malumot" className={item}>
+                {uz.nav.data}
+              </Link>
+            ) : null}
+            <Link href={pathFor(seasonId, "/ishlar")} className={item}>
+              {uz.nav.works}
+            </Link>
+            {running && loggedIn && eligible && phase === "upload" ? (
+              <Link href="/yuklash" className={item}>
+                {uz.nav.upload}
+              </Link>
+            ) : null}
+            {running && loggedIn && eligible && phase === "voting" ? (
+              <Link href="/ovoz" className={item}>
+                {uz.nav.vote}
+              </Link>
+            ) : null}
+            {!running || phase === "voting" || phase === "after" ? (
+              <Link href={pathFor(seasonId, "/natijalar")} className={item}>
+                {uz.nav.results}
+              </Link>
+            ) : null}
+            {loggedIn && (!running || phase === "after") ? (
+              <Link href={pathFor(seasonId, "/fikrlar")} className={item}>
+                {uz.nav.feedback}
+              </Link>
+            ) : null}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-3">
+            {running ? (
+              <PhaseChip phase={phase} forced={forced} />
+            ) : (
+              <span className="rounded-full bg-light px-3 py-1 text-xs font-bold text-ink">
+                {uz.choose.finished}
+              </span>
+            )}
+            {loggedIn ? (
+              <a href="/api/auth-logout" className="text-sm font-semibold text-ink/60 hover:text-ink">
+                {uz.nav.logout}
+              </a>
+            ) : (
+              <Link
+                href={"/kirish?m=" + seasonId}
+                className="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:bg-accentDark"
+              >
+                {uz.nav.login}
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className={running ? "checker-strip" : "scallop-strip"} aria-hidden="true" />
     </header>
+  );
+}
+
+// The small sign of a competition: a knight, or a heart.
+export function Emblem({ seasonId }: { seasonId: number }) {
+  if (isRunning(seasonId)) {
+    return (
+      <span className="grid h-8 w-8 place-items-center rounded-lg bg-ink text-xl text-light">
+        <Piece kind="N" />
+      </span>
+    );
+  }
+  return (
+    <span className="grid h-8 w-8 place-items-center rounded-full bg-accent text-white">
+      <Heart className="h-4 w-4" />
+    </span>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Mother-and-baby decoration
+// ---------------------------------------------------------------------------
+
+export function Heart({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
+      <path d="M12 21S3 15.2 3 8.9A4.9 4.9 0 0 1 12 6.2 4.9 4.9 0 0 1 21 8.900C21 15.2 12 21 12 21Z" />
+    </svg>
+  );
+}
+
+// A mother holding a sleeping baby. Drawn in the theme's own colours;
+// decoration only, so screen readers skip it.
+export function MotherAndBaby({ className }: { className?: string }) {
+  const skin = "#f3c3a5";
+  const babySkin = "#f9d6c0";
+  const ink = "rgb(var(--c-ink))";
+  const accent = "rgb(var(--c-accent))";
+  const accentDark = "rgb(var(--c-accent-dark))";
+  const blue = "rgb(var(--c-dark))";
+  const line = { fill: "none", strokeLinecap: "round" as const };
+
+  return (
+    <svg viewBox="0 0 400 400" className={className} aria-hidden="true">
+      <circle cx="200" cy="200" r="190" fill="rgb(var(--c-light))" />
+      <clipPath id="mb-round">
+        <circle cx="200" cy="200" r="190" />
+      </clipPath>
+      <g clipPath="url(#mb-round)">
+        {/* hair behind the head, with a bun */}
+        <circle cx="238" cy="62" r="27" fill={ink} />
+        <ellipse cx="208" cy="122" rx="62" ry="66" fill={ink} />
+        {/* body */}
+        <path d="M72 400C72 286 122 218 204 218s134 68 134 182Z" fill={accent} />
+        {/* neck, leaning towards the baby */}
+        <path d="M184 168h42v46c0 15-42 15-42 0Z" fill={skin} />
+        {/* face, with closed eyes looking down */}
+        <ellipse cx="196" cy="136" rx="45" ry="51" fill={skin} />
+        <path d="M150 130c4-46 40-58 64-46 22 10 32 32 30 58-22-6-36-20-44-38-10 14-28 24-50 26Z" fill={ink} />
+        <path d="M168 144q8 7 16 1M203 146q8 7 16 0" stroke={ink} strokeWidth="3.5" {...line} />
+        <path d="M184 168q9 7 18 0" stroke={accentDark} strokeWidth="3.5" {...line} />
+        {/* the bundle */}
+        <g transform="rotate(-16 200 300)">
+          <ellipse cx="208" cy="304" rx="104" ry="50" fill={blue} />
+          <path d="M160 262q44 34 34 88M206 254q44 36 34 98" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="5" {...line} />
+          <circle cx="126" cy="290" r="43" fill="#ffffff" />
+          <circle cx="130" cy="293" r="32" fill={babySkin} />
+          <path d="M114 294q6 5 12 0M136 294q6 5 12 0" stroke={ink} strokeWidth="3" {...line} />
+          <path d="M126 307q5 4 10 0" stroke={accentDark} strokeWidth="3" {...line} />
+          <path d="M128 262q8 5 2 11" stroke={ink} strokeWidth="3" {...line} />
+        </g>
+        {/* the arm around it */}
+        <path d="M322 296C318 356 250 372 168 358" stroke={accentDark} strokeWidth="40" {...line} />
+        <circle cx="160" cy="356" r="19" fill={skin} />
+      </g>
+      <g fill={accent}>
+        <path d="M74 120s-20-13-20-27a11 11 0 0 1 20-6 11 11 0 0 1 20 6c0 14-20 27-20 27Z" />
+        <path d="M330 150s-14-9-14-19a8 8 0 0 1 14-4 8 8 0 0 1 14 4c0 10-14 19-14 19Z" opacity="0.6" />
+      </g>
+    </svg>
   );
 }
 

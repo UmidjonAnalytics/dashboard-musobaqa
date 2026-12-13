@@ -6,19 +6,24 @@ module.exports = {
   ],
   theme: {
     extend: {
-      // A wooden chess set: ebony for text, ivory for the page, walnut for
-      // anything that should be pressed. "light" and "dark" are the two
-      // square colours of the board.
+      // Every colour is a variable, set per theme in styles/globals.css, so
+      // the same page can appear in either competition's own design.
       colors: {
-        ink: "#1d1a16",
-        slate1: "#2e2922",
-        mist: "#f3ecdf",
-        line: "#e0d4bf",
-        accent: "#96602f",
-        accentDark: "#774a22",
+        ink: "rgb(var(--c-ink) / <alpha-value>)",
+        slate1: "rgb(var(--c-slate1) / <alpha-value>)",
+        mist: "rgb(var(--c-mist) / <alpha-value>)",
+        line: "rgb(var(--c-line) / <alpha-value>)",
+        accent: "rgb(var(--c-accent) / <alpha-value>)",
+        accentDark: "rgb(var(--c-accent-dark) / <alpha-value>)",
+        light: "rgb(var(--c-light) / <alpha-value>)",
+        dark: "rgb(var(--c-dark) / <alpha-value>)",
         warn: "#b45309",
-        light: "#f0d9b5",
-        dark: "#b58863",
+      },
+      // Crisp corners for chess, very round ones for mother and baby.
+      borderRadius: {
+        lg: "var(--r-lg)",
+        xl: "var(--r-xl)",
+        "2xl": "var(--r-2xl)",
       },
       fontFamily: {
         sans: [

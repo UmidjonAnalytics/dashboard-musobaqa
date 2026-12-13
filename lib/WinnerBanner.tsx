@@ -1,28 +1,26 @@
 import Link from "next/link";
 import { uz } from "./uz";
-import { PlatformBadge, Piece } from "./ui";
+import { isRunning, pathFor, RUNNING_ID } from "./competitions";
+import { PlatformBadge, Piece, Heart } from "./ui";
 import type { Winner } from "./voting";
 
 // Shown once voting has closed. Deliberately loud -- this is the moment the
 // competition has been building towards, and it should not look like just
 // another row in a table.
 //
-// The same banner announces the winners of a finished competition in the
-// archive. There the wording differs and the December prizes do not apply,
-// so the subtitle, the prizes and the "all results" link can be changed.
+// The same banner announces the winners of a finished competition. The
+// December prizes do not apply there, so they are left out.
 export default function WinnerBanner({
   winners,
   subtitle,
-  showPrizes,
+  seasonId = RUNNING_ID,
   hideResultsLink,
 }: {
   winners: Winner[];
   subtitle?: string;
-  showPrizes?: boolean; // default: true
+  seasonId?: number;
   hideResultsLink?: boolean;
 }) {
-  const withPrizes = showPrizes !== false;
-
   if (winners.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-white p-10 text-center">
@@ -48,14 +46,14 @@ export default function WinnerBanner({
         }
       >
         {winners.map(function (w) {
-          return <WinnerCard key={w.submissionId} winner={w} showPrize={withPrizes} />;
+          return <WinnerCard key={w.submissionId} winner={w} chess={isRunning(seasonId)} />;
         })}
       </div>
 
       {hideResultsLink ? null : (
         <div className="mt-7 text-center">
           <Link
-            href="/natijalar"
+            href={pathFor(seasonId, "/natijalar")}
             className="text-sm font-bold text-accent underline underline-offset-4"
           >
             {uz.winner.allResults}
@@ -85,9 +83,9 @@ const PLACE_STYLE: Record<number, { card: string; blob: string; badge: string }>
   },
 };
 
-function WinnerCard({ winner, showPrize }: { winner: Winner; showPrize: boolean }) {
+function WinnerCard({ winner, chess }: { winner: Winner; chess: boolean }) {
   const style = PLACE_STYLE[winner.place] || PLACE_STYLE[3];
-  const prize = showPrize ? uz.prizes.list[winner.place - 1] : null;
+  const prize = chess ? uz.prizes.list[winner.place - 1] : null;
 
   return (
     <div
@@ -105,7 +103,14 @@ function WinnerCard({ winner, showPrize }: { winner: Winner; showPrize: boolean 
             style.badge
           }
         >
-          <Piece kind={winner.place === 1 ? "K" : winner.place === 2 ? "Q" : "R"} className="text-sm" />
+          {chess ? (
+            <Piece
+              kind={winner.place === 1 ? "K" : winner.place === 2 ? "Q" : "R"}
+              className="text-sm"
+            />
+          ) : (
+            <Heart className="h-3 w-3" />
+          )}
           {winner.place}
           {uz.winner.place}
         </span>

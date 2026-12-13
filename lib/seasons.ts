@@ -11,11 +11,12 @@ import { SEASON_START_UTC } from "./phase";
 //   3-musobaqa  December 2026   -- chess data, any tool, ONE ranking
 //
 // The running competition is the last one in the list. The earlier ones are
-// finished; they are shown, complete with winners and results, on /arxiv.
+// finished, but stay open to look at: entries, results and winners.
 //
 // To start a 4th competition: give the 3rd an endUtc, add a new line whose
 // startUtc is that same instant, move SEASON_START_UTC in lib/phase.ts to it,
-// and add its name to the "seasons" block in lib/uz.ts.
+// add its name to the "seasons" block in lib/uz.ts, and give it an address and
+// a theme in lib/competitions.ts.
 // ============================================================================
 
 export type Season = {
@@ -34,9 +35,6 @@ export const SEASONS: Season[] = [
 
 export const CURRENT_SEASON: Season = SEASONS[SEASONS.length - 1];
 
-// Finished competitions, newest first.
-export const PAST_SEASONS: Season[] = SEASONS.slice(0, -1).reverse();
-
 export function seasonById(id: number): Season | null {
   for (const s of SEASONS) if (s.id === id) return s;
   return null;
@@ -51,4 +49,11 @@ export function seasonOf(createdAt: string | null | undefined): Season {
     if (t >= from && t < to) return s;
   }
   return SEASONS[0];
+}
+
+// The competition a page was asked for with ?m=2. Anything missing or
+// unknown means the running one.
+export function seasonFromQuery(m: string | string[] | undefined): Season {
+  const asked = typeof m === "string" ? seasonById(Number(m)) : null;
+  return asked || CURRENT_SEASON;
 }

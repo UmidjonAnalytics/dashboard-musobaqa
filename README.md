@@ -15,18 +15,21 @@ one shared ranking, prizes for places 1, 2 and 3.
 
 ## Competitions on the site
 
-| No. | When | Rules | Where |
-| --- | --- | --- | --- |
-| 2-musobaqa | 27 Aug - 13 Sep 2026 | Excel and Power BI ranked separately, one winner each | `/arxiv?m=2` |
-| 3-musobaqa | 14 - 31 Dec 2026 | chess data, any tool, one ranking, prizes for places 1-3 | the rest of the site |
+| No. | Topic | When | Rules | Home page |
+| --- | --- | --- | --- | --- |
+| 2-musobaqa | mother and baby | 27 Aug - 13 Sep 2026 | Excel and Power BI ranked separately, one winner each | `/ona-bola` |
+| 3-musobaqa | chess | 14 - 31 Dec 2026 | any tool, one ranking, prizes for places 1-3 | `/shaxmat` |
 
-An entry belongs to a competition by the time it was created -- see
-`lib/seasons.ts`, which also says how to start a 4th one. The two never mix:
-the home page, works, voting and results show only the running competition,
-and the archive shows the finished one with its winners, results and works.
-Finished entries cannot be voted on.
+The front page `/` lets the visitor choose. Each competition has its own
+design: colours and corners are in `styles/globals.css` (one block per
+theme), addresses in `lib/competitions.ts`, wording in the `seasons` block of
+`lib/uz.ts`, dates in `lib/seasons.ts`.
 
-## Fayllar ro'yxati (53 ta fayl)
+An entry belongs to a competition by the time it was created, so the two
+never mix. `/ishlar`, `/natijalar` and `/fikrlar` show the running
+competition; add `?m=2` for the 2nd one. Finished entries cannot be voted on.
+
+## Fayllar ro'yxati (55 ta fayl)
 
 Use this list to check your GitHub repo matches. Every filename is unique
 and nothing is deeper than two folders, on purpose.
@@ -45,6 +48,7 @@ tailwind.config.js
 tsconfig.json
 
 lib/Board.tsx
+lib/competitions.ts
 lib/config.ts
 lib/eligibility.ts
 lib/feedback.ts
@@ -66,7 +70,6 @@ lib/voting.ts
 lib/works.ts
 
 pages/_app.tsx
-pages/arxiv.tsx
 pages/index.tsx
 pages/fikrlar.tsx
 pages/ish.tsx
@@ -74,7 +77,9 @@ pages/ishlar.tsx
 pages/malumot.tsx
 pages/kirish.tsx
 pages/natijalar.tsx
+pages/ona-bola.tsx
 pages/ovoz.tsx
+pages/shaxmat.tsx
 pages/yuklash.tsx
 
 pages/api/auth-logout.ts
@@ -96,11 +101,12 @@ public/chess-dataset.zip
 
 | Address | What it is |
 | --- | --- |
-| `/` | Home page |
+| `/` | Choose a competition |
+| `/shaxmat` | Home of the chess competition |
+| `/ona-bola` | Home of the mother-and-baby competition |
 | `/kirish` | Log in with Telegram |
 | `/api/health` | Diagnostic - open in a browser to check the deploy |
 | `/malumot` | The dataset download, column guide, rules, prizes and dates |
-| `/arxiv` | Finished competitions: winners, results, all works (open to everyone) |
 | `/ishlar` | Gallery of the running competition (open to everyone) |
 | `/ish?id=...` | One submission in detail |
 | `/yuklash` | Upload a dashboard |

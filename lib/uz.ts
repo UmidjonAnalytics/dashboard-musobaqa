@@ -12,7 +12,6 @@ export const uz = {
   nav: {
     home: "Bosh sahifa",
     data: "Ma'lumotlar",
-    archive: "Arxiv",
     works: "Ishlar",
     upload: "Yuklash",
     vote: "Ovoz berish",
@@ -354,31 +353,43 @@ export const uz = {
   seasons: {
     2: {
       name: "2-musobaqa",
-      title: "Excel va Power BI musobaqasi",
-      period: "27-avgust – 13-sentabr, 2026",
+      short: "Ona va bola",
+      title: "Ona va chaqaloq salomatligi dashboardlari",
+      period: "27-avgust \u2013 13-sentabr, 2026",
       about:
-        "Ikkita alohida musobaqa bo'lgan: Excel dashboardlari va Power BI dashboardlari. Har biri o'z reytingida baholangan va har birida bittadan g'olib aniqlangan.",
+        "Ishtirokchilar tug'ilish, ona va chaqaloq salomatligi haqidagi ma'lumotlar asosida dashboard yasashdi. Excel va Power BI ishlari alohida reytingda baholangan, har birida bittadan g'olib bor.",
     },
     3: {
       name: "3-musobaqa",
-      title: "Shaxmat ma'lumotlari asosida dashboard musobaqasi",
-      period: "14–31-dekabr, 2026",
+      short: "Shaxmat",
+      title: "Shaxmat o'yinlari dashboardlari",
+      period: "14\u201331-dekabr, 2026",
       about:
-        "Bitta musobaqa: Excel, Power BI yoki boshqa istalgan dasturda yasalgan ishlar bitta reytingda baholanadi. 1, 2 va 3-o'rinlar sovrinli.",
+        "130 000 ta haqiqiy shaxmat o'yini asosida dashboard yasang. Excel, Power BI yoki boshqa dastur: hammasi bitta reytingda, uchta sovrinli o'rin.",
     },
-  } as Record<number, { name: string; title: string; period: string; about: string }>,
+  } as Record<
+    number,
+    { name: string; short: string; title: string; period: string; about: string }
+  >,
 
-  archive: {
-    title: "Avvalgi musobaqalar",
-    subtitle: "Yakunlangan musobaqalar: g'oliblar, natijalar va barcha ishlar.",
+  // Bosh sahifa: musobaqani tanlash.
+  choose: {
+    title: "Musobaqani tanlang",
+    enter: "Musobaqaga kirish",
+    all: "Barcha musobaqalar",
     finished: "Yakunlangan",
-    winnersTitle: "G'oliblar",
+    works: "ta ish",
+    winners: "ta g'olib",
+    prizes: "ta sovrin",
+  },
+
+  // 2-musobaqa sahifalari.
+  past: {
     winnersSplit: "Har bir yo'nalishning g'olibi:",
-    winnersTop: "Sovrinli o'rinlar:",
-    resultsTitle: "Natijalar",
-    worksTitle: "Barcha ishlar",
-    homeTitle: "Avvalgi musobaqa",
-    open: "G'oliblar va ishlarni ko'rish",
-    current: "Hozirgi musobaqa",
+    worksSubtitle: "Musobaqaga yuborilgan barcha ishlar.",
+    resultsSubtitle: "Musobaqaning yakuniy ballari.",
+    seeResults: "Natijalar",
+    seeWorks: "Ishlarni ko'rish",
+    allWorks: "Barcha ishlar",
   },
 } as const;

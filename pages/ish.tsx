@@ -6,6 +6,7 @@ import { getUserFromRequest, PublicUser } from "@/lib/getUser";
 import { getCurrentPhase, Phase } from "@/lib/phase";
 import { getWork, PublicWork } from "@/lib/works";
 import { getVotedIds, getOwnSubmissionIds } from "@/lib/voting";
+import { homeOf, pathFor } from "@/lib/competitions";
 import { Header, Page, Card, PlatformBadge } from "@/lib/ui";
 import VoteForm from "@/lib/VoteForm";
 
@@ -14,6 +15,7 @@ type Props = {
   phase: Phase;
   forced: boolean;
   work: PublicWork | null;
+  seasonId: number | null; // tells the site which design to use
   alreadyVoted: boolean;
   isOwn: boolean;
 };
@@ -30,7 +32,13 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
 
   return (
     <>
-      <Header phase={phase} forced={forced} loggedIn={!!user} eligible={!!user && user.eligible} />
+      <Header
+        phase={phase}
+        forced={forced}
+        loggedIn={!!user}
+        eligible={!!user && user.eligible}
+        seasonId={work ? work.seasonId : undefined}
+      />
       <Page>
         {!work ? (
           <Card className="p-14 text-center">
@@ -44,7 +52,7 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
             <Link
               href={
                 !work.isCurrent
-                  ? "/arxiv?m=" + work.seasonId
+                  ? pathFor(work.seasonId, "/ishlar")
                   : phase === "voting" && user && user.eligible
                     ? "/ovoz"
                     : "/ishlar"
@@ -71,10 +79,10 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
             </div>
 
             {!work.isCurrent ? (
-              <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm font-semibold text-ink/60">
+              <p className="mt-4 rounded-xl bg-light px-4 py-3 text-sm font-semibold text-ink/60">
                 {uz.works.archived}{" "}
-                <Link href={"/arxiv?m=" + work.seasonId} className="font-bold text-accent underline">
-                  {uz.seasons[work.seasonId] ? uz.seasons[work.seasonId].name : uz.archive.title}
+                <Link href={homeOf(work.seasonId)} className="font-bold text-accent underline">
+                  {uz.seasons[work.seasonId].name}
                 </Link>
               </p>
             ) : null}
@@ -206,7 +214,7 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
                   <Card className="mt-4 p-6 text-center">
                     <p className="text-sm text-ink/55">{uz.vote.loginFirst}</p>
                     <Link
-                      href="/kirish"
+                      href={"/kirish?m=" + work.seasonId}
                       className="mt-3 inline-block text-sm font-bold text-accent underline"
                     >
                       {uz.nav.login}
@@ -255,6 +263,7 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
       phase: phaseInfo.phase,
       forced: phaseInfo.forced,
       work: work,
+      seasonId: work ? work.seasonId : null,
       alreadyVoted: alreadyVoted,
       isOwn: isOwn,
     },
