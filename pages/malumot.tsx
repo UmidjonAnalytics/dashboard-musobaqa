@@ -12,7 +12,7 @@ type Props = {
 
 // The file students download. It lives in the "public" folder of the site,
 // so replacing that one file replaces the dataset.
-const DATASET_FILE = "/chess-dataset.zip";
+const DATASET_FILE = "/chess-2026.zip";
 
 // Everything a student needs before starting: the dataset, what each column
 // means, the rules, the prizes and the dates. Open to everyone, no account
@@ -48,6 +48,7 @@ export default function MalumotPage({ user, phase, forced }: Props) {
                 );
               })}
             </ul>
+            <p className="mt-4 text-sm leading-relaxed text-ink/60">{uz.data.links}</p>
           </Card>
 
           <Card className="p-6">
@@ -57,7 +58,8 @@ export default function MalumotPage({ user, phase, forced }: Props) {
         </div>
 
         <ColumnTable title={uz.data.columnsGames} rows={uz.data.games} />
-        <ColumnTable title={uz.data.columnsOpenings} rows={uz.data.openings} />
+        <ColumnTable title={uz.data.columnsPlayerGames} rows={uz.data.playerGames} />
+        <ColumnTable title={uz.data.columnsPlayers} rows={uz.data.players} />
 
         <div className="mt-10 grid gap-5 lg:grid-cols-2">
           <Card className="p-6">

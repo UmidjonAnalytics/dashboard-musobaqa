@@ -94,7 +94,7 @@ pages/api/vote.ts
 
 styles/globals.css
 
-public/chess-dataset.zip
+public/chess-2026.zip
 ```
 
 ## Addresses
@@ -136,12 +136,14 @@ is never embedded: it is shown as a button that opens in a new tab.
 
 ## The dataset
 
-`public/chess-dataset.zip` holds `games.csv` (130,000 real rated games played
-on Lichess in November 2026) and `openings.csv` (2,096 openings, joined on
-`opening_name`). Source: the Lichess open database, database.lichess.org,
-released under CC0. The games are a sample taken from 25 moments spread over
-21 days of the month, so daily counts do not reflect real activity. To swap
-the dataset, replace that one file and edit the `data` block in `lib/uz.ts`.
+`public/chess-2026.zip` holds 12,201 tournament games from 1 January to
+30 November 2026. Every game has at least one player from FIDE's December
+2026 top 100 men or top 40 women (standard rating). Tables: `games`,
+`player_games` (one row per listed player per game) and `top_players`, in one
+Excel workbook and as CSV. Games come from the Lichess broadcast database
+(database.lichess.org, CC BY-SA 4.0 -- the attribution on the dataset page
+and in the ZIP must stay). To swap the dataset, replace that one file and
+edit the `data` block in `lib/uz.ts`.
 
 ## Prizes
 
