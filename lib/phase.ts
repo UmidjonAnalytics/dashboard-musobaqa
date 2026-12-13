@@ -25,11 +25,12 @@ export const VOTING_CLOSES_UTC = "2026-12-30T19:00:00Z";
 // ============================================================================
 // SEASON
 // ============================================================================
-// Entries from earlier competitions stay in the database but belong to the
-// past. Only submissions created at or after this instant are listed, voted
-// on and ranked. It sits a little before uploads open so that entries made
+// The instant the running competition begins. Entries created before it
+// belong to an earlier competition: they are shown in the archive (/arxiv)
+// and are not listed, voted on or ranked with the running one. See
+// lib/seasons.ts. It sits a little before uploads open so that entries made
 // while testing with a forced phase show up too -- delete those test entries
-// before the real start. For the next competition, move this date forward.
+// before the real start.
 // The same instant is written in season-2026-12.sql; keep the two equal.
 // ============================================================================
 

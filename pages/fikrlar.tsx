@@ -36,7 +36,10 @@ export default function FikrlarPage({ user, phase, forced, works }: Props) {
     );
   }
 
-  if (phase !== "after") {
+  // Feedback from finished competitions is always there to read. Only when
+  // there is none, and the running competition is still open, is there
+  // nothing to show yet.
+  if (phase !== "after" && works.length === 0) {
     return (
       <>
         {header}
@@ -86,6 +89,11 @@ function WorkFeedback({ work }: { work: MyWorkFeedback }) {
   return (
     <section>
       <div className="flex flex-wrap items-center gap-3">
+        {uz.seasons[work.seasonId] ? (
+          <span className="rounded-lg bg-ink px-2.5 py-1 text-xs font-bold text-light">
+            {uz.seasons[work.seasonId].name}
+          </span>
+        ) : null}
         <PlatformBadge competition={work.competition} />
         <h2 className="text-xl font-extrabold tracking-tight text-ink">{work.title}</h2>
         <Link
@@ -218,10 +226,10 @@ export const getServerSideProps: GetServerSideProps<Props> = async function (ctx
 
   const phaseInfo = await getCurrentPhase();
 
-  // Feedback is only fetched for a logged-in person, and only once voting
-  // has closed. Before that, nothing is read at all.
-  const works =
-    user && phaseInfo.phase === "after" ? await getMyFeedback(user.telegramId) : [];
+  // Feedback is only fetched for a logged-in person. From finished
+  // competitions it is always available; from the running one only once
+  // voting has closed -- before that its votes are not read at all.
+  const works = user ? await getMyFeedback(user.telegramId, phaseInfo.phase === "after") : [];
 
   return {
     props: {

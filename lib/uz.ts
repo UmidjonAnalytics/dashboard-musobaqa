@@ -12,6 +12,7 @@ export const uz = {
   nav: {
     home: "Bosh sahifa",
     data: "Ma'lumotlar",
+    archive: "Arxiv",
     works: "Ishlar",
     upload: "Yuklash",
     vote: "Ovoz berish",
@@ -132,7 +133,7 @@ export const uz = {
     open: "Batafsil",
     download: "Faylni yuklab olish",
     votingSoon: "Ovoz berish 28-dekabrda boshlanadi.",
-    archived: "Bu ish avvalgi musobaqadan. U joriy musobaqada qatnashmaydi.",
+    archived: "Bu ish yakunlangan musobaqadan:",
     anonymousNote: "Mualliflar ismlari ovoz berish yakunlanguncha yashirin.",
   },
 
@@ -347,5 +348,37 @@ export const uz = {
     sourceTitle: "Manba",
     source:
       "Lichess ochiq ma'lumotlar bazasi (database.lichess.org), Creative Commons CC0 litsenziyasi -- erkin foydalanish mumkin.",
+  },
+
+  // Musobaqalar nomlari. Raqam -- musobaqa tartib raqami (lib/seasons.ts).
+  seasons: {
+    2: {
+      name: "2-musobaqa",
+      title: "Excel va Power BI musobaqasi",
+      period: "27-avgust – 13-sentabr, 2026",
+      about:
+        "Ikkita alohida musobaqa bo'lgan: Excel dashboardlari va Power BI dashboardlari. Har biri o'z reytingida baholangan va har birida bittadan g'olib aniqlangan.",
+    },
+    3: {
+      name: "3-musobaqa",
+      title: "Shaxmat ma'lumotlari asosida dashboard musobaqasi",
+      period: "14–31-dekabr, 2026",
+      about:
+        "Bitta musobaqa: Excel, Power BI yoki boshqa istalgan dasturda yasalgan ishlar bitta reytingda baholanadi. 1, 2 va 3-o'rinlar sovrinli.",
+    },
+  } as Record<number, { name: string; title: string; period: string; about: string }>,
+
+  archive: {
+    title: "Avvalgi musobaqalar",
+    subtitle: "Yakunlangan musobaqalar: g'oliblar, natijalar va barcha ishlar.",
+    finished: "Yakunlangan",
+    winnersTitle: "G'oliblar",
+    winnersSplit: "Har bir yo'nalishning g'olibi:",
+    winnersTop: "Sovrinli o'rinlar:",
+    resultsTitle: "Natijalar",
+    worksTitle: "Barcha ishlar",
+    homeTitle: "Avvalgi musobaqa",
+    open: "G'oliblar va ishlarni ko'rish",
+    current: "Hozirgi musobaqa",
   },
 } as const;

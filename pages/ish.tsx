@@ -42,7 +42,13 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
         ) : (
           <>
             <Link
-              href={phase === "voting" && user && user.eligible ? "/ovoz" : "/ishlar"}
+              href={
+                !work.isCurrent
+                  ? "/arxiv?m=" + work.seasonId
+                  : phase === "voting" && user && user.eligible
+                    ? "/ovoz"
+                    : "/ishlar"
+              }
               className="text-sm font-semibold text-ink/45 hover:text-ink"
             >
               &larr; {uz.work.back}
@@ -66,7 +72,10 @@ export default function IshPage({ user, phase, forced, work, alreadyVoted, isOwn
 
             {!work.isCurrent ? (
               <p className="mt-4 rounded-xl bg-mist px-4 py-3 text-sm font-semibold text-ink/60">
-                {uz.works.archived}
+                {uz.works.archived}{" "}
+                <Link href={"/arxiv?m=" + work.seasonId} className="font-bold text-accent underline">
+                  {uz.seasons[work.seasonId] ? uz.seasons[work.seasonId].name : uz.archive.title}
+                </Link>
               </p>
             ) : null}
 

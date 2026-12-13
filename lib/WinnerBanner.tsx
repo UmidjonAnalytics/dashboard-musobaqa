@@ -6,7 +6,23 @@ import type { Winner } from "./voting";
 // Shown once voting has closed. Deliberately loud -- this is the moment the
 // competition has been building towards, and it should not look like just
 // another row in a table.
-export default function WinnerBanner({ winners }: { winners: Winner[] }) {
+//
+// The same banner announces the winners of a finished competition in the
+// archive. There the wording differs and the December prizes do not apply,
+// so the subtitle, the prizes and the "all results" link can be changed.
+export default function WinnerBanner({
+  winners,
+  subtitle,
+  showPrizes,
+  hideResultsLink,
+}: {
+  winners: Winner[];
+  subtitle?: string;
+  showPrizes?: boolean; // default: true
+  hideResultsLink?: boolean;
+}) {
+  const withPrizes = showPrizes !== false;
+
   if (winners.length === 0) {
     return (
       <div className="rounded-2xl border border-line bg-white p-10 text-center">
@@ -22,23 +38,30 @@ export default function WinnerBanner({ winners }: { winners: Winner[] }) {
           {uz.winner.congrats}
         </p>
         <h2 className="mt-2 text-4xl font-black tracking-tight text-ink">{uz.winner.title}</h2>
-        <p className="mx-auto mt-2.5 max-w-xl text-ink/55">{uz.winner.subtitle}</p>
+        <p className="mx-auto mt-2.5 max-w-xl text-ink/55">{subtitle || uz.winner.subtitle}</p>
       </div>
 
-      <div className="mt-8 grid gap-6 md:grid-cols-3">
+      <div
+        className={
+          "mt-8 grid gap-6 " +
+          (winners.length === 2 ? "mx-auto max-w-3xl md:grid-cols-2" : "md:grid-cols-3")
+        }
+      >
         {winners.map(function (w) {
-          return <WinnerCard key={w.submissionId} winner={w} />;
+          return <WinnerCard key={w.submissionId} winner={w} showPrize={withPrizes} />;
         })}
       </div>
 
-      <div className="mt-7 text-center">
-        <Link
-          href="/natijalar"
-          className="text-sm font-bold text-accent underline underline-offset-4"
-        >
-          {uz.winner.allResults}
-        </Link>
-      </div>
+      {hideResultsLink ? null : (
+        <div className="mt-7 text-center">
+          <Link
+            href="/natijalar"
+            className="text-sm font-bold text-accent underline underline-offset-4"
+          >
+            {uz.winner.allResults}
+          </Link>
+        </div>
+      )}
     </section>
   );
 }
@@ -62,9 +85,9 @@ const PLACE_STYLE: Record<number, { card: string; blob: string; badge: string }>
   },
 };
 
-function WinnerCard({ winner }: { winner: Winner }) {
+function WinnerCard({ winner, showPrize }: { winner: Winner; showPrize: boolean }) {
   const style = PLACE_STYLE[winner.place] || PLACE_STYLE[3];
-  const prize = uz.prizes.list[winner.place - 1];
+  const prize = showPrize ? uz.prizes.list[winner.place - 1] : null;
 
   return (
     <div

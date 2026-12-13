@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "./supabaseAdmin";
 import type { Competition } from "./uploadRules";
 import type { PublicWork } from "./works";
-import { SEASON_START_UTC } from "./phase";
+import { CURRENT_SEASON, Season } from "./seasons";
 
 export type VotableWork = PublicWork & {
   alreadyVoted: boolean;
@@ -73,18 +73,22 @@ export async function getOwnSubmissionIds(voterTelegramId: number): Promise<stri
   });
 }
 
-// ONE leaderboard for the whole competition: Excel, Power BI and every
-// other tool are ranked together, on the same three criteria.
-export async function getLeaderboard(): Promise<LeaderboardRow[]> {
+// The leaderboard of ONE competition, every tool together, best first. With
+// no argument that is the running competition. For a competition that ranked
+// Excel and Power BI separately, split the result with boardFor().
+export async function getLeaderboard(season: Season = CURRENT_SEASON): Promise<LeaderboardRow[]> {
   const admin = supabaseAdmin();
 
   // The ratings view knows nothing about dates, so the ids of this
   // competition's entries are fetched alongside it and used as a filter.
-  // That keeps earlier competitions out of the ranking without the view
-  // having to change. Neither query reads an owner column.
+  // Neither query reads an owner column.
+  let idsQuery = admin.from("submissions").select("id");
+  if (season.startUtc) idsQuery = idsQuery.gte("created_at", season.startUtc);
+  if (season.endUtc) idsQuery = idsQuery.lt("created_at", season.endUtc);
+
   const [ratings, current] = await Promise.all([
     admin.from("submission_ratings").select("submission_id, competition, title, votes_count, rating"),
-    admin.from("submissions").select("id").gte("created_at", SEASON_START_UTC),
+    idsQuery,
   ]);
 
   if (ratings.error || !ratings.data || current.error || !current.data) {
@@ -163,6 +167,27 @@ export function winnersFromBoard(rows: LeaderboardRow[]): Winner[] {
         votesCount: r.votesCount,
       };
     });
+}
+
+// One platform's part of a leaderboard, order kept.
+export function boardFor(rows: LeaderboardRow[], competition: Competition): LeaderboardRow[] {
+  return rows.filter(function (r) {
+    return r.competition === competition;
+  });
+}
+
+// The winners of a competition, by that competition's own rules: the top
+// three overall, or -- where Excel and Power BI were ranked separately --
+// the best entry of each.
+export function winnersForSeason(season: Season, rows: LeaderboardRow[]): Winner[] {
+  if (!season.splitByPlatform) return winnersFromBoard(rows);
+
+  const winners: Winner[] = [];
+  for (const competition of ["excel", "powerbi"] as Competition[]) {
+    const top = winnersFromBoard(boardFor(rows, competition))[0];
+    if (top) winners.push(top);
+  }
+  return winners;
 }
 
 export async function getWinners(): Promise<Winner[]> {

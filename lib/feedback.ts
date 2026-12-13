@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "./supabaseAdmin";
-import { getLeaderboard } from "./voting";
+import { getLeaderboard, boardFor, LeaderboardRow } from "./voting";
 import type { Competition } from "./uploadRules";
-import { SEASON_START_UTC } from "./phase";
+import { CURRENT_SEASON, seasonOf } from "./seasons";
 
 // ============================================================================
 // The feedback a student received on their own work
@@ -28,6 +28,7 @@ export type Review = {
 
 export type MyWorkFeedback = {
   submissionId: string;
+  seasonId: number;
   competition: Competition;
   title: string;
   votesCount: number;
@@ -40,18 +41,27 @@ export type MyWorkFeedback = {
   reviews: Review[];
 };
 
-export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[]> {
+// includeCurrent says whether the running competition has finished voting.
+// Until it has, only feedback from finished competitions is returned -- the
+// running one's votes are not read at all.
+export async function getMyFeedback(
+  telegramId: number,
+  includeCurrent: boolean
+): Promise<MyWorkFeedback[]> {
   const admin = supabaseAdmin();
 
-  // Only this person's own submissions, and only from this competition.
-  const { data: subs } = await admin
+  // Only this person's own submissions, newest competition first.
+  const { data: allSubs } = await admin
     .from("submissions")
-    .select("id, competition, title")
+    .select("id, competition, title, created_at")
     .eq("owner_telegram_id", telegramId)
-    .gte("created_at", SEASON_START_UTC)
-    .order("created_at", { ascending: true });
+    .order("created_at", { ascending: false });
 
-  if (!subs || subs.length === 0) return [];
+  const subs = (allSubs || []).filter(function (sub: { created_at: string }) {
+    return includeCurrent || seasonOf(sub.created_at).id !== CURRENT_SEASON.id;
+  });
+
+  if (subs.length === 0) return [];
 
   // Only votes cast ON this person's work. Note which column is filtered:
   // owner_telegram_id, not voter_telegram_id -- these are the votes their
@@ -61,12 +71,22 @@ export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[
     .select("submission_id, design, diagrams, problem_solving, suggestion")
     .eq("owner_telegram_id", telegramId);
 
-  const board = await getLeaderboard();
+  // One leaderboard per competition this person took part in.
+  const boards: Record<number, LeaderboardRow[]> = {};
+  for (const sub of subs) {
+    const season = seasonOf(sub.created_at);
+    if (!boards[season.id]) boards[season.id] = await getLeaderboard(season);
+  }
 
   const out: MyWorkFeedback[] = [];
 
   for (const sub of subs) {
     const competition = sub.competition as Competition;
+    const season = seasonOf(sub.created_at);
+    // The place is counted the way that competition counted it.
+    const board = season.splitByPlatform
+      ? boardFor(boards[season.id], competition)
+      : boards[season.id];
     const mine = (votes || []).filter(function (v: { submission_id: string }) {
       return v.submission_id === sub.id;
     });
@@ -100,6 +120,7 @@ export async function getMyFeedback(telegramId: number): Promise<MyWorkFeedback[
 
     out.push({
       submissionId: sub.id,
+      seasonId: season.id,
       competition: competition,
       title: sub.title,
       votesCount: n,

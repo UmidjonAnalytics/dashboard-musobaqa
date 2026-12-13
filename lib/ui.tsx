@@ -26,7 +26,7 @@ export function Header({
           <span className="text-lg font-extrabold tracking-tight text-ink">{uz.siteTitle}</span>
         </Link>
 
-        <nav className="flex items-center gap-5 text-sm font-semibold">
+        <nav className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold">
           <Link href="/malumot" className="text-ink/60 transition hover:text-ink">
             {uz.nav.data}
           </Link>
@@ -48,7 +48,10 @@ export function Header({
               {uz.nav.results}
             </Link>
           ) : null}
-          {loggedIn && phase === "after" ? (
+          <Link href="/arxiv" className="text-ink/60 transition hover:text-ink">
+            {uz.nav.archive}
+          </Link>
+          {loggedIn ? (
             <Link href="/fikrlar" className="text-ink/60 transition hover:text-ink">
               {uz.nav.feedback}
             </Link>

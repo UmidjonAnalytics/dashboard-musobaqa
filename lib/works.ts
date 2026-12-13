@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "./supabaseAdmin";
 import type { Competition } from "./uploadRules";
-import { SEASON_START_UTC, isCurrentSeason } from "./phase";
+import { CURRENT_SEASON, Season, seasonOf } from "./seasons";
 
 const WORK_COLUMNS =
   "id, competition, title, description, embed_url, link_url, created_at, submission_images(image_url, is_main, position)";
@@ -18,21 +18,24 @@ export type PublicWork = {
   embedUrl: string | null;
   // A link to the live version, for entries built with another tool.
   linkUrl: string | null;
-  // False for an entry from an earlier competition. Such an entry can still
-  // be opened by its direct address, but it is not listed, voted on or ranked.
+  // Which competition the entry belongs to (2, 3, ...).
+  seasonId: number;
+  // False for an entry from a finished competition. Such an entry is shown
+  // in the archive, with its results, but can no longer be voted on.
   isCurrent: boolean;
 };
 
-// Every entry of the current competition, whatever tool it was built with.
-// Entries from earlier competitions are left out.
-export async function listAllWorks(): Promise<PublicWork[]> {
+// Every entry of ONE competition, whatever tool it was built with. With no
+// argument that is the running competition; pass a finished one to list the
+// archive. The two never mix.
+export async function listAllWorks(season: Season = CURRENT_SEASON): Promise<PublicWork[]> {
   const admin = supabaseAdmin();
 
-  const { data, error } = await admin
-    .from("submissions")
-    .select(WORK_COLUMNS)
-    .gte("created_at", SEASON_START_UTC)
-    .order("created_at", { ascending: true });
+  let query = admin.from("submissions").select(WORK_COLUMNS);
+  if (season.startUtc) query = query.gte("created_at", season.startUtc);
+  if (season.endUtc) query = query.lt("created_at", season.endUtc);
+
+  const { data, error } = await query.order("created_at", { ascending: true });
 
   if (error || !data) {
     console.error("listAllWorks failed:", error);
@@ -86,6 +89,7 @@ function toPublicWork(row: {
     }),
     embedUrl: row.embed_url,
     linkUrl: row.link_url || null,
-    isCurrent: isCurrentSeason(row.created_at),
+    seasonId: seasonOf(row.created_at).id,
+    isCurrent: seasonOf(row.created_at).id === CURRENT_SEASON.id,
   };
 }

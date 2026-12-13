@@ -18,6 +18,12 @@ type Props = {
   winners: Winner[];
 };
 
+// The numbers of the running competition and of the one before it. Kept as
+// plain numbers here so that this page does not pull server code into the
+// browser; they mirror lib/seasons.ts.
+const CURRENT_SEASON_ID = 3;
+const PREVIOUS_SEASON_ID = 2;
+
 export default function HomePage({
   user,
   phase,
@@ -48,6 +54,11 @@ export default function HomePage({
       <div className="bg-ink">
         <div className="mx-auto flex max-w-5xl items-center gap-12 px-6 py-16">
           <div className="min-w-0 flex-1">
+            <p className="mb-3">
+              <span className="rounded-lg bg-light px-2.5 py-1 text-xs font-black text-ink">
+                {uz.seasons[CURRENT_SEASON_ID].name}
+              </span>
+            </p>
             <p className="text-sm font-bold uppercase tracking-[0.18em] text-light">
               {uz.tagline}
             </p>
@@ -175,6 +186,23 @@ export default function HomePage({
             <p className="mt-1.5 text-sm text-ink/55">{uz.home.loginHint}</p>
           </Card>
         )}
+
+        <Card className="mt-5 flex flex-wrap items-center justify-between gap-4 p-6">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-ink/40">
+              {uz.archive.homeTitle} &middot; {uz.seasons[PREVIOUS_SEASON_ID].period}
+            </p>
+            <p className="mt-1.5 font-bold text-ink">
+              {uz.seasons[PREVIOUS_SEASON_ID].name}: {uz.seasons[PREVIOUS_SEASON_ID].title}
+            </p>
+          </div>
+          <Link
+            href={"/arxiv?m=" + PREVIOUS_SEASON_ID}
+            className="shrink-0 rounded-xl border border-line bg-white px-5 py-2.5 text-sm font-bold text-ink/70 transition hover:border-accent hover:text-ink"
+          >
+            {uz.archive.open}
+          </Link>
+        </Card>
 
         {recent.length > 0 ? (
           <div className="mt-10">

@@ -13,10 +13,20 @@ one shared ranking, prizes for places 1, 2 and 3.
 3. Test with a forced phase (see below), including one upload with
    "Boshqa dastur", then delete the test entries.
 
-September entries stay in the database but are no longer listed, voted on or
-ranked: only entries created after `SEASON_START_UTC` in `lib/phase.ts` count.
+## Competitions on the site
 
-## Fayllar ro'yxati (50 ta fayl)
+| No. | When | Rules | Where |
+| --- | --- | --- | --- |
+| 2-musobaqa | 27 Aug - 13 Sep 2026 | Excel and Power BI ranked separately, one winner each | `/arxiv?m=2` |
+| 3-musobaqa | 14 - 31 Dec 2026 | chess data, any tool, one ranking, prizes for places 1-3 | the rest of the site |
+
+An entry belongs to a competition by the time it was created -- see
+`lib/seasons.ts`, which also says how to start a 4th one. The two never mix:
+the home page, works, voting and results show only the running competition,
+and the archive shows the finished one with its winners, results and works.
+Finished entries cannot be voted on.
+
+## Fayllar ro'yxati (53 ta fayl)
 
 Use this list to check your GitHub repo matches. Every filename is unique
 and nothing is deeper than two folders, on purpose.
@@ -34,12 +44,14 @@ postcss.config.js
 tailwind.config.js
 tsconfig.json
 
+lib/Board.tsx
 lib/config.ts
 lib/eligibility.ts
 lib/feedback.ts
 lib/getUser.ts
 lib/loginFlow.ts
 lib/phase.ts
+lib/seasons.ts
 lib/session.ts
 lib/supabaseAdmin.ts
 lib/telegramApi.ts
@@ -54,6 +66,7 @@ lib/voting.ts
 lib/works.ts
 
 pages/_app.tsx
+pages/arxiv.tsx
 pages/index.tsx
 pages/fikrlar.tsx
 pages/ish.tsx
@@ -87,7 +100,8 @@ public/chess-dataset.zip
 | `/kirish` | Log in with Telegram |
 | `/api/health` | Diagnostic - open in a browser to check the deploy |
 | `/malumot` | The dataset download, column guide, rules, prizes and dates |
-| `/ishlar` | Gallery of all submissions (open to everyone) |
+| `/arxiv` | Finished competitions: winners, results, all works (open to everyone) |
+| `/ishlar` | Gallery of the running competition (open to everyone) |
 | `/ish?id=...` | One submission in detail |
 | `/yuklash` | Upload a dashboard |
 | `/ovoz` | Vote (voting phase only) |
