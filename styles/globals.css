@@ -43,6 +43,21 @@ html {
   --r-2xl: 0.375rem;
 }
 
+/* 1-musobaqa: only a panel on the front page, in the navy of its own site. */
+[data-theme="biznes"] {
+  --c-ink: 11 18 38;
+  --c-slate1: 30 41 66;
+  --c-mist: 226 232 243;
+  --c-line: 51 65 95;
+  --c-accent: 59 130 246;
+  --c-accent-dark: 37 99 235;
+  --c-light: 191 214 254;
+  --c-dark: 96 165 250;
+  --r-lg: 0.625rem;
+  --r-xl: 1rem;
+  --r-2xl: 1.5rem;
+}
+
 /* 2-musobaqa: mother and baby. Blush, plum and baby blue, soft and round. */
 [data-theme="ona-bola"] {
   --c-ink: 74 36 64;

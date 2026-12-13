@@ -5,8 +5,8 @@ import { getCurrentPhase, Phase } from "@/lib/phase";
 import { seasonById } from "@/lib/seasons";
 import { listAllWorks } from "@/lib/works";
 import { uz } from "@/lib/uz";
-import { homeOf } from "@/lib/competitions";
-import { ChessBoard, Emblem, MotherAndBaby, PhaseChip } from "@/lib/ui";
+import { FIRST_COMPETITION_URL, homeOf } from "@/lib/competitions";
+import { ChessBoard, Emblem, MiniDashboard, MotherAndBaby, PhaseChip } from "@/lib/ui";
 
 type Props = {
   user: PublicUser | null;
@@ -16,8 +16,8 @@ type Props = {
   chessCount: number;
 };
 
-// The front door: both competitions side by side, each in its own design.
-// The running one comes first, which on a phone means on top.
+// The front door: the competitions side by side, each in its own design,
+// newest first. On a phone that puts the running one on top.
 export default function ChoosePage({ user, phase, forced, motherCount, chessCount }: Props) {
   return (
     <div className="flex min-h-screen flex-col">
@@ -46,11 +46,11 @@ export default function ChoosePage({ user, phase, forced, motherCount, chessCoun
         {uz.choose.title}
       </h1>
 
-      <main className="grid flex-1 lg:grid-cols-2">
+      <main className="grid flex-1 lg:grid-cols-3">
         <section data-theme="shaxmat" className="flex bg-ink">
           <Link
             href={homeOf(3)}
-            className="group flex w-full flex-col items-center px-6 py-12 text-center sm:px-12"
+            className="group flex w-full flex-col items-center px-6 py-12 text-center sm:px-10"
           >
             <ChessBoard className="w-64 transition duration-300 group-hover:-translate-y-1 sm:w-72" />
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -75,7 +75,7 @@ export default function ChoosePage({ user, phase, forced, motherCount, chessCoun
         <section data-theme="ona-bola" className="flex bg-mist">
           <Link
             href={homeOf(2)}
-            className="group flex w-full flex-col items-center px-6 py-12 text-center sm:px-12"
+            className="group flex w-full flex-col items-center px-6 py-12 text-center sm:px-10"
           >
             <MotherAndBaby className="w-64 transition duration-300 group-hover:-translate-y-1 sm:w-72" />
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -97,6 +97,34 @@ export default function ChoosePage({ user, phase, forced, motherCount, chessCoun
               {uz.choose.enter}
             </span>
           </Link>
+        </section>
+
+        {/* The 1st competition lives on its own older site, which has no link
+            back here, so it opens in a new tab. */}
+        <section data-theme="biznes" className="flex bg-ink">
+          <a
+            href={FIRST_COMPETITION_URL}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="group flex w-full flex-col items-center px-6 py-12 text-center sm:px-10"
+          >
+            <MiniDashboard className="w-64 transition duration-300 group-hover:-translate-y-1 sm:w-72" />
+            <div className="mt-8 flex h-8 flex-wrap items-center justify-center gap-3">
+              <span className="text-sm font-bold text-light">{uz.choose.first.name}</span>
+              <span className="rounded-full bg-slate1 px-3 py-1 text-xs font-bold text-light">
+                {uz.choose.finished}
+              </span>
+            </div>
+            <h2 className="mt-4 text-4xl font-black tracking-tight text-white">
+              {uz.choose.first.short}
+            </h2>
+            <p className="mt-2 text-sm font-bold text-light">{uz.choose.first.period}</p>
+            <p className="mt-4 max-w-md leading-relaxed text-white/75">{uz.choose.first.about}</p>
+            <p className="mb-8 mt-5 text-sm font-bold text-white/75">{uz.choose.first.newTab}</p>
+            <span className="mt-auto rounded-xl bg-accentDark px-7 py-3.5 font-bold text-white transition group-hover:bg-accent">
+              {uz.choose.first.enter}
+            </span>
+          </a>
         </section>
       </main>
     </div>

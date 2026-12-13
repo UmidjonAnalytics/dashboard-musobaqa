@@ -17,6 +17,7 @@ one shared ranking, prizes for places 1, 2 and 3.
 
 | No. | Topic | When | Rules | Home page |
 | --- | --- | --- | --- | --- |
+| 1-musobaqa | business | spring 2026, ended 4 April | - | its own older site, linked from the front page (`FIRST_COMPETITION_URL` in `lib/competitions.ts`) |
 | 2-musobaqa | mother and baby | 27 Aug - 13 Sep 2026 | Excel and Power BI ranked separately, one winner each | `/ona-bola` |
 | 3-musobaqa | chess | 14 - 31 Dec 2026 | any tool, one ranking, prizes for places 1-3 | `/shaxmat` |
 

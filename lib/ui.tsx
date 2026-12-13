@@ -119,6 +119,64 @@ export function Emblem({ seasonId }: { seasonId: number }) {
 }
 
 // ---------------------------------------------------------------------------
+// Business decoration
+// ---------------------------------------------------------------------------
+
+// A small sales dashboard, for the panel of the 1st competition.
+export function MiniDashboard({ className }: { className?: string }) {
+  const card = "rgb(var(--c-slate1))";
+  const blue = "rgb(var(--c-accent))";
+  const pale = "rgb(var(--c-light))";
+  const green = "#34d399";
+  const amber = "#fbbf24";
+  return (
+    <svg viewBox="0 0 400 400" className={className} aria-hidden="true">
+      <g fill={card}>
+        <rect x="16" y="24" width="112" height="84" rx="16" />
+        <rect x="144" y="24" width="112" height="84" rx="16" />
+        <rect x="272" y="24" width="112" height="84" rx="16" />
+        <rect x="16" y="124" width="240" height="252" rx="16" />
+        <rect x="272" y="124" width="112" height="132" rx="16" />
+        <rect x="272" y="272" width="112" height="104" rx="16" />
+      </g>
+      <g fill={pale} opacity="0.45">
+        <rect x="32" y="42" width="48" height="8" rx="4" />
+        <rect x="160" y="42" width="48" height="8" rx="4" />
+        <rect x="288" y="42" width="48" height="8" rx="4" />
+        <rect x="36" y="146" width="84" height="8" rx="4" />
+      </g>
+      <rect x="32" y="64" width="78" height="22" rx="6" fill={blue} />
+      <rect x="160" y="64" width="62" height="22" rx="6" fill={green} />
+      <rect x="288" y="64" width="70" height="22" rx="6" fill={amber} />
+      <g fill={blue}>
+        <rect x="40" y="290" width="26" height="62" rx="5" />
+        <rect x="78" y="262" width="26" height="90" rx="5" />
+        <rect x="116" y="274" width="26" height="78" rx="5" />
+        <rect x="154" y="230" width="26" height="122" rx="5" />
+        <rect x="192" y="196" width="26" height="156" rx="5" />
+      </g>
+      <path
+        d="M53 262 91 232 129 244 167 200 205 170"
+        fill="none"
+        stroke={amber}
+        strokeWidth="6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <g fill="none" strokeWidth="20">
+        <circle cx="328" cy="190" r="34" stroke={pale} strokeOpacity="0.25" />
+        <circle cx="328" cy="190" r="34" stroke={green} strokeDasharray="136 214" transform="rotate(-90 328 190)" />
+      </g>
+      <g strokeWidth="10" strokeLinecap="round">
+        <path d="M292 300h72" stroke={blue} />
+        <path d="M292 324h52" stroke={green} />
+        <path d="M292 348h34" stroke={amber} />
+      </g>
+    </svg>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Mother-and-baby decoration
 // ---------------------------------------------------------------------------
 

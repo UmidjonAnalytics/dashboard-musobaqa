@@ -395,6 +395,16 @@ export const uz = {
   // Bosh sahifa: musobaqani tanlash.
   choose: {
     title: "Musobaqani tanlang",
+    // 1-musobaqa alohida, eski saytda turadi: bu yerda faqat havolasi bor.
+    first: {
+      name: "1-musobaqa",
+      short: "Biznes",
+      period: "2026-yil 4-aprelda yakunlangan",
+      about:
+        "Birinchi Dashboard Challenge: savdo, bank, shifoxona, ishlab chiqarish va boshqa biznes sohalari bo'yicha Excel va Power BI dashboardlari.",
+      enter: "Saytini ochish",
+      newTab: "Eski sayt yangi oynada ochiladi",
+    },
     enter: "Musobaqaga kirish",
     all: "Barcha musobaqalar",
     finished: "Yakunlangan",

@@ -7,9 +7,13 @@
 // name given here.
 // ============================================================================
 
-export type ThemeName = "home" | "ona-bola" | "shaxmat";
+export type ThemeName = "home" | "biznes" | "ona-bola" | "shaxmat";
 
 export const RUNNING_ID = 3;
+
+// The 1st competition (spring 2026) has its own, older site. The front page
+// only links to it; nothing of it is stored here.
+export const FIRST_COMPETITION_URL = "https://umidjonanalytics.github.io/Dashboard-Competition/";
 
 export const COMPETITION_PAGES: Record<number, { theme: ThemeName; home: string }> = {
   2: { theme: "ona-bola", home: "/ona-bola" },
